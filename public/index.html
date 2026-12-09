@@ -810,7 +810,7 @@ async function onLoggedIn(u){me=u;const owner=LS.get('pp_uid',null);
  // Datos de la versión anterior de la app, guardados solo en este navegador: se suben una vez.
  let legacy=null;if(!owner){const lm=LS.get('pp_movs',[]),ls=LS.get('pp_set',null),ll=LS.get('pp_lim',{});if(lm.length||ls||Object.keys(ll).length)legacy={app:'mi-presupuesto',version:1,movs:lm,ajustes:ls||undefined,topes:ll}}
  applySet(LS.get('pp_set',null));loadLocal();showApp();syncUI();
- if(legacy){try{const r=await api('/import',{method:'POST',body:legacy});LS.set('pp_uid',u.email);if(r.added)toast(`Se subieron a tu cuenta ${r.added} movimientos que estaban solo en este navegador.`)}
+ if(legacy){try{const r=await api('/import',{method:'POST',body:legacy});LS.set('pp_uid',u.email);if(r.added)toast(`Se ${r.added===1?"subió":"subieron"} a tu cuenta ${r.added} ${r.added===1?"movimiento que estaba":"movimientos que estaban"} solo en este navegador.`)}
   catch(e){if(!e.status||e.status>=500){online=false;syncUI();return}LS.set('pp_uid',u.email)}}
  else LS.set('pp_uid',u.email);
  await flush();await pull()}
