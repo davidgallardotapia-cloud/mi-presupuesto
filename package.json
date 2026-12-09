@@ -1,0 +1,26 @@
+{
+  "name": "mi-presupuesto",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Presupuesto personal en pesos chilenos: app web multiusuario (Express + PostgreSQL) instalable como PWA.",
+  "main": "server/index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch --env-file-if-exists=.env server/index.js",
+    "test": "node scripts/smoke-test.js",
+    "icons": "node scripts/make-icons.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.3"
+  }
+}
