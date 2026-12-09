@@ -27,12 +27,12 @@ CREATE TABLE IF NOT EXISTS movements (
   sid      TEXT    NOT NULL DEFAULT '',
   pm       TEXT    NOT NULL DEFAULT '',
   ts       BIGINT  NOT NULL DEFAULT 0,
+  -- Mes en que cuenta el movimiento (pm si existe, si no el mes de la fecha). Lo calcula el servidor.
+  mk       TEXT    NOT NULL,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, id)
 );
--- Mes en que cuenta el movimiento (pm si existe, si no el mes de la fecha).
-CREATE INDEX IF NOT EXISTS movements_user_month
-  ON movements (user_id, (COALESCE(NULLIF(pm, ''), to_char(d, 'YYYY-MM'))));
+CREATE INDEX IF NOT EXISTS movements_user_month ON movements (user_id, mk);
 
 CREATE TABLE IF NOT EXISTS settings (
   user_id    BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,

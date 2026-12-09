@@ -9,21 +9,20 @@ const router = express.Router();
 router.use(requireUser);
 
 const MOV_COLS = `id, t, a::float8 AS a, c, to_char(d, 'YYYY-MM-DD') AS d, n, acc, "to", r, rq, rt, re, sid, pm, ts::float8 AS ts`;
-const MONTH_EXPR = `COALESCE(NULLIF(pm, ''), to_char(d, 'YYYY-MM'))`;
 
 const UPSERT = `
-  INSERT INTO movements (user_id, id, t, a, c, d, n, acc, "to", r, rq, rt, re, sid, pm, ts)
-  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+  INSERT INTO movements (user_id, id, t, a, c, d, n, acc, "to", r, rq, rt, re, sid, pm, ts, mk)
+  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
   ON CONFLICT (user_id, id) DO UPDATE SET
     t = EXCLUDED.t, a = EXCLUDED.a, c = EXCLUDED.c, d = EXCLUDED.d, n = EXCLUDED.n,
     acc = EXCLUDED.acc, "to" = EXCLUDED."to", r = EXCLUDED.r, rq = EXCLUDED.rq, rt = EXCLUDED.rt,
-    re = EXCLUDED.re, sid = EXCLUDED.sid, pm = EXCLUDED.pm, ts = EXCLUDED.ts, updated_at = now()
+    re = EXCLUDED.re, sid = EXCLUDED.sid, pm = EXCLUDED.pm, ts = EXCLUDED.ts, mk = EXCLUDED.mk, updated_at = now()
   RETURNING ${MOV_COLS}, (xmax = 0) AS created`;
 const INSERT_IF_MISSING = `
-  INSERT INTO movements (user_id, id, t, a, c, d, n, acc, "to", r, rq, rt, re, sid, pm, ts)
-  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+  INSERT INTO movements (user_id, id, t, a, c, d, n, acc, "to", r, rq, rt, re, sid, pm, ts, mk)
+  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
   ON CONFLICT (user_id, id) DO NOTHING`;
-const params = (uid, m) => [uid, m.id, m.t, m.a, m.c, m.d, m.n, m.acc, m.to, m.r, m.rq, m.rt, m.re, m.sid, m.pm, m.ts];
+const params = (uid, m) => [uid, m.id, m.t, m.a, m.c, m.d, m.n, m.acc, m.to, m.r, m.rq, m.rt, m.re, m.sid, m.pm, m.ts, m.pm || m.d.slice(0, 7)];
 const rowOut = ({ created, ...m }) => m;
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -77,7 +76,7 @@ router.get('/movs', wrap(async (req, res) => {
   const { month } = req.query;
   if (month !== undefined && !isMonth(month)) return res.status(400).json({ error: 'month debe ser YYYY-MM.' });
   const { rows } = month
-    ? await pool.query(`SELECT ${MOV_COLS} FROM movements WHERE user_id = $1 AND ${MONTH_EXPR} = $2 ORDER BY d, ts`, [req.uid, month])
+    ? await pool.query(`SELECT ${MOV_COLS} FROM movements WHERE user_id = $1 AND mk = $2 ORDER BY d, ts`, [req.uid, month])
     : await pool.query(`SELECT ${MOV_COLS} FROM movements WHERE user_id = $1 ORDER BY d, ts`, [req.uid]);
   res.json(rows);
 }));
