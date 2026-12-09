@@ -2,11 +2,18 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a110d" media="(prefers-color-scheme: dark)">
 <title>Mi presupuesto</title>
-<meta name="claude:search" content="App de presupuesto personal en pesos chilenos para registrar gastos, ingresos y transferencias entre cuentas. Muestra el saldo disponible, el margen de gasto de una tarjeta de crédito con tope mensual, gastos por categoría y la tendencia de los últimos meses. Diseño sobrio en verde oscuro, pensado para el celular. Parecido a un libro de cuentas o un control de gastos.">
+<meta name="description" content="Presupuesto personal en pesos chilenos: registra gastos, ingresos y transferencias entre cuentas, controla el margen de tu tarjeta de crédito y tus topes por categoría.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Presupuesto">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -42,7 +49,29 @@ svg{flex:none}
 </style>
 </head>
 <body>
-<div id="appP">
+<style>
+#authv{min-height:100dvh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) max(4vw,16px) calc(24px + env(safe-area-inset-bottom))}
+#authv[hidden],#appP[hidden]{display:none!important}
+.auth{width:min(420px,100%);display:grid;gap:14px;box-shadow:var(--shadow),inset 0 1px 0 var(--hl)}
+.auth .brandA{display:grid;gap:8px;margin-bottom:4px}.auth .brandA h1{font-size:30px;letter-spacing:-.03em}.auth .brandA p{margin:0;font-size:15px}
+.auth .seg{grid-template-columns:1fr 1fr}.auth .seg[data-m=r] .pill{transform:translateX(100%)}.auth .seg button[aria-pressed=true]{color:var(--ink)}
+.auth #aNote:empty{display:none}
+.dz{color:var(--out)!important;border:1px solid color-mix(in srgb,var(--out) 35%,var(--line))!important;background:transparent!important;font-weight:600}
+.delf{display:grid;gap:12px;margin-top:14px;padding:14px;border-radius:14px;background:var(--soft)}.delf[hidden]{display:none}
+#delNo{border:0;background:var(--surf)}
+</style>
+<section id="authv" hidden>
+ <form class="panel auth" id="authF" novalidate>
+  <div class="brandA"><h1>Mi presupuesto</h1><p class="mut">Tus gastos, ingresos y tarjetas en pesos chilenos, en todos tus dispositivos.</p></div>
+  <div class="seg" id="aseg" data-m="l" role="group" aria-label="Acceso"><span class="pill" aria-hidden="true"></span><button type="button" data-m="l" aria-pressed="true">Iniciar sesión</button><button type="button" data-m="r" aria-pressed="false">Crear cuenta</button></div>
+  <label>Correo<input id="aem" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254"></label>
+  <label>Contraseña<input id="apw" type="password" autocomplete="current-password" maxlength="72"></label>
+  <p id="aErr" class="err" role="alert"></p>
+  <button class="go" id="aGo">Iniciar sesión</button>
+  <p class="mut small" id="aNote" style="margin:0" role="status"></p>
+ </form>
+</section>
+<div id="appP" hidden>
 <style>
 #appP [hidden]{display:none!important}
 .panel,.mcard,.flow{box-shadow:inset 0 1px 0 var(--hl)}.mcard .flow{box-shadow:none}.fab{background:var(--tab)!important;color:var(--tabtx)!important;box-shadow:0 10px 28px -8px color-mix(in srgb,var(--tab) 70%,transparent)!important}.form{box-shadow:var(--shadow),inset 0 1px 0 var(--hl)}
@@ -193,6 +222,8 @@ body.setting .fab{display:none!important}
   <div class="panel"><h2>Categorías de gastos</h2><div class="chips" id="chG"></div><form class="addrow" data-add="g" novalidate><input maxlength="30" placeholder="Nueva, ej: Mascotas" aria-label="Nueva categoría de gasto"><button class="sp">Agregar</button></form></div>
   <div class="panel"><h2>Categorías de ingresos</h2><div class="chips" id="chI"></div><form class="addrow" data-add="i" novalidate><input maxlength="30" placeholder="Nueva, ej: Arriendo depto" aria-label="Nueva categoría de ingreso"><button class="sp">Agregar</button></form></div>
   <div class="panel" style="grid-column:1/-1"><h2>Respaldo</h2><p class="mut small" style="margin:6px 0 12px">Descarga una copia de todos tus movimientos. El CSV se abre en Excel o Google Sheets; el respaldo completo sirve para restaurar la app tal como está.</p><div class="bk"><button type="button" class="sp" id="bkCsv">Descargar CSV</button><button type="button" class="sp" id="bkJson">Descargar respaldo</button><button type="button" class="sp" id="bkCopy">Copiar respaldo</button><label class="sp bkin">Restaurar respaldo<input type="file" id="bkFile" accept=".json,application/json"></label></div><p id="bkMsg" class="mut small" style="margin:10px 0 0" role="status"></p></div>
+  <div class="panel" style="grid-column:1/-1"><h2>Tu cuenta</h2><p class="mut small" style="margin:6px 0 12px">Sesión iniciada como <b id="meEmail" style="color:var(--ink)"></b>.</p><div class="bk"><button type="button" class="sp" id="logout">Cerrar sesión</button><button type="button" class="dz" id="delAcc">Eliminar mi cuenta</button></div>
+   <form id="delF" class="delf" hidden novalidate><p class="small" style="margin:0">Se borrarán tu cuenta y todos tus movimientos, cuentas y topes. <b>No se puede deshacer.</b> Si quieres conservarlos, descarga antes el respaldo.</p><label>Escribe tu contraseña para confirmar<input id="delPw" type="password" autocomplete="current-password" maxlength="72"></label><p id="delErr" class="err" role="alert"></p><div class="bk"><button class="dz" id="delGo">Eliminar definitivamente</button><button type="button" id="delNo">Cancelar</button></div></form></div>
   <div class="panel" style="grid-column:1/-1"><h2>Gastos fijos</h2><p class="mut small" style="margin:6px 0 10px">Se te ofrecen cada mes para copiarlos. Los que van en cuotas o tienen mes final se detienen solos; los demás, termínalos aquí cuando ya no se cobren.</p><div id="fxl"></div></div>
   <div class="panel" style="grid-column:1/-1"><h2>Cuentas</h2><p class="mut small" style="margin:6px 0 14px">Por ejemplo cuenta corriente, cuenta RUT, efectivo o tarjeta de crédito. El saldo inicial es lo que tenía cada una al empezar a usar la app; para una tarjeta de crédito con deuda, ponlo en negativo con un signo menos.</p><div id="arows"></div><button class="sp" id="addAcc">+ Cuenta</button></div>
  </div>
@@ -385,8 +416,8 @@ body.setting .mnav{visibility:hidden}body.setting .ptabs{display:none}
 </style>
 <script>
 {
-const DEFCATS={g:['Arriendo','Plan de celular','Plan de Claude','Bencina','Comidas solo','Comidas con mi pareja','Actividades con mi pareja','Regalos','Ahorros','Otros gastos'],i:['Sueldo','Freelance / boletas','Ventas','Reembolsos','Otros ingresos']};
-let CATS={g:[...DEFCATS.g],i:[...DEFCATS.i]},accts=[],setDoc=null;
+const DEFCATS={g:['Supermercado','Arriendo / dividendo','Cuentas básicas','Transporte','Bencina','Comida fuera','Salud','Educación','Entretención','Ropa y compras','Suscripciones','Plan de celular','Regalos','Ahorros','Otros gastos'],i:['Sueldo','Freelance / boletas','Ventas','Reembolsos','Otros ingresos']};
+let CATS={g:[...DEFCATS.g],i:[...DEFCATS.i]},accts=[];
 const P={
 'Fondo de citas':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M12 18.5l-2.6-2.5a1.6 1.6 0 012.3-2.3l.3.3.3-.3a1.6 1.6 0 012.3 2.3z"/>',
 'Gimnasio':'<path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/>',
@@ -427,15 +458,53 @@ const yd=new Date(now);yd.setDate(yd.getDate()-1);const yStr=`${yd.getFullYear()
 const newId=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const mq=matchMedia('(max-width:860px)');
 let ym=[now.getFullYear(),now.getMonth()];
-let movs=[],limits={},type='g',editId=null,mode='local',movCol=null,limDoc=null,undoFn=null,tt=null,showLim=false,flashId=null,opener=null;
+let movs=[],limits={},type='g',editId=null,undoFn=null,tt=null,showLim=false,flashId=null,opener=null;
 
 // ---- almacenamiento ----
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// Los datos viven en el servidor (/api). localStorage guarda una copia para abrir rápido y sin conexión
+// (pp_movs, pp_set, pp_lim) y una cola de cambios pendientes (pp_q) que se sube al volver la conexión.
+// pp_uid indica de qué cuenta es la copia local.
+let Q=LS.get('pp_q',[]),me=null,online=false,flushing=false,retryT=null,flushT=null;
+class HttpErr extends Error{constructor(s,b){super((b&&b.error)||('Error '+s));this.status=s}}
+async function api(path,o={}){const hasB=o.body!==undefined;
+ const r=await fetch('/api'+path,{method:o.method||'GET',headers:hasB?{'Content-Type':'application/json'}:{},body:hasB?JSON.stringify(o.body):undefined,credentials:'same-origin',cache:'no-store'});
+ let b=null;if(r.status!==204){try{b=await r.json()}catch(e){}}
+ if(r.status===401&&!o.noAuth)onLoggedOut(true);
+ if(!r.ok)throw new HttpErr(r.status,b);return b}
 function loadLocal(){movs=LS.get('pp_movs',[]);limits=LS.get('pp_lim',{});render()}
-async function putMov(m){if(mode==='db'){await movCol.doc(m.id).set(m)}else{movs=movs.filter(x=>x.id!==m.id).concat(m);LS.set('pp_movs',movs);render()}}
-async function delMov(id){if(mode==='db'){await movCol.doc(id).delete()}else{movs=movs.filter(x=>x.id!==id);LS.set('pp_movs',movs);render()}}
-let limTimer=null;
-function saveLimits(){clearTimeout(limTimer);limTimer=setTimeout(async()=>{if(mode==='db'){try{await limDoc.set({limits})}catch(e){toast('No se pudo guardar el tope. Revisa tu conexión.')}}else LS.set('pp_lim',limits)},600)}
+const cacheMovs=()=>LS.set('pp_movs',movs);
+function enqueue(op,later){const key=op.k==='mov'||op.k==='del'?'m:'+op.id:op.k;Q=Q.filter(o=>o.key!==key);Q.push({...op,key});LS.set('pp_q',Q);syncUI();clearTimeout(flushT);if(later)flushT=setTimeout(flush,600);else flush()}
+async function putMov(m){movs=movs.filter(x=>x.id!==m.id).concat(m);cacheMovs();render();enqueue({k:'mov',id:m.id,m})}
+async function delMov(id){movs=movs.filter(x=>x.id!==id);cacheMovs();render();enqueue({k:'del',id})}
+function saveLimits(){LS.set('pp_lim',limits);enqueue({k:'lim',v:limits},true)}
+async function flush(){if(flushing||!me)return;flushing=true;clearTimeout(retryT);
+ try{while(Q.length){const op=Q[0];
+   try{if(op.k==='mov')await api('/movs/'+encodeURIComponent(op.id),{method:'PUT',body:op.m});
+    else if(op.k==='del')await api('/movs/'+encodeURIComponent(op.id),{method:'DELETE'});
+    else if(op.k==='set')await api('/settings',{method:'PUT',body:op.v});
+    else if(op.k==='lim')await api('/limits',{method:'PUT',body:op.v})}
+   catch(e){if(e.status===401)return;
+    if(e.status>=400&&e.status<500&&e.status!==408&&e.status!==429){toast('Un cambio no se pudo guardar: '+e.message)}
+    else{online=false;retryT=setTimeout(flush,15000);return}}
+   Q=Q.filter(o=>o!==op);LS.set('pp_q',Q)}
+  online=true}
+ finally{flushing=false;syncUI()}}
+// Trae todo del servidor y aplica encima los cambios que siguen en la cola.
+async function pull(){if(!me)return false;
+ try{const [ms,s,l]=await Promise.all([api('/movs'),api('/settings'),api('/limits')]);
+  const pend=new Set(Q.filter(o=>o.k==='mov'||o.k==='del').map(o=>o.id));
+  movs=ms.filter(m=>!pend.has(m.id)).concat(Q.filter(o=>o.k==='mov').map(o=>o.m));cacheMovs();
+  const qs=Q.find(o=>o.k==='set'),ql=Q.find(o=>o.k==='lim');const sv=qs?qs.v:s;if(sv){applySet(sv);LS.set('pp_set',sv)}
+  limits={...((ql?ql.v:l)||{})};LS.set('pp_lim',limits);online=true;refreshForm();
+  if(!$('setv').contains(document.activeElement)&&!$('cats').contains(document.activeElement))render();syncUI();return true}
+ catch(e){if(e.status!==401){online=false;syncUI()}return false}}
+function syncUI(){if(!me)return;const n=Q.length,off=!navigator.onLine||!online;
+ if(off)setSync(n?`Sin conexión · ${n} ${n===1?'cambio pendiente':'cambios pendientes'}`:'Sin conexión',false,n?'Estás sin conexión. Lo que agregues queda guardado en este dispositivo y se sube solo a tu cuenta cuando vuelva la conexión.':'');
+ else if(n)setSync('Guardando…',false,'');else setSync('Guardado en tu cuenta',true,'')}
+addEventListener('online',()=>{flush().then(pull)});addEventListener('offline',()=>{online=false;syncUI()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me)flush().then(pull)});
+setInterval(()=>{if(me&&document.visibilityState==='visible')flush().then(pull)},60000);
 function setSync(t,ok,warn){$('sync').textContent=t;$('sync').classList.toggle('ok',!!ok);$('net').classList.toggle('on',!!warn);if(warn)$('netTxt').textContent=warn}
 const failMsg=e=>e&&e.code==='quota_exceeded'?'Se llenó el espacio de datos: borra movimientos antiguos.':'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.';
 
@@ -471,8 +540,8 @@ const accName=id=>{const a=accts.find(x=>x.id===id);return a?a.name:''};
 function fillAcc(sel){if(!accts.length){$('faccL').hidden=true;return}$('faccL').hidden=false;const defA=accts.find(a=>a.def);const mainA2=accts.find(a=>a.main);const v=sel!==undefined&&sel!==null?sel:(type==='g'&&defA?defA.id:type==='i'&&mainA2?mainA2.id:LS.get('pp_lastacc',null));$('facc').innerHTML=accts.map(a=>`<option value="${esc(a.id)}">${esc(a.name||'Sin nombre')}</option>`).join('')+'<option value="">Sin cuenta</option>';$('facc').value=accts.some(a=>a.id===v)?v:(v===''?'':accts[0].id);if(typeof trUI==='function')trUI()}
 function refreshForm(){if(type!=='tr')fillCats($('fc').value);fillAcc($('facc').value||null)}
 function applySet(s){if(!s)return;if(s.cats){CATS={g:(s.cats.g&&s.cats.g.length?s.cats.g:DEFCATS.g).slice(),i:(s.cats.i&&s.cats.i.length?s.cats.i:DEFCATS.i).slice()}}accts=Array.isArray(s.accts)?s.accts.slice():[]}
-let setT=null;
-function saveSet(){const s={cats:CATS,accts};LS.set('pp_set',s);clearTimeout(setT);setT=setTimeout(async()=>{if(setDoc){try{await setDoc.set(s)}catch(e){toast(failMsg(e))}}},500)}
+
+function saveSet(){const s={cats:CATS,accts};LS.set('pp_set',s);enqueue({k:'set',v:s},true)}
 function label(){return editId?'Guardar cambios':(type==='g'?'Agregar gasto':type==='i'?'Agregar ingreso':'Transferir')}
 function fillTo(sel){const from=$('facc').value;const opts=accts.filter(a=>a.id!==from);$('fto').innerHTML=opts.map(a=>`<option value="${esc(a.id)}">${esc(a.name||'Sin nombre')}</option>`).join('');if(sel&&opts.some(a=>a.id===sel))$('fto').value=sel}
 function trUI(){const tr=type==='tr';const ok=accts.length>=2;const tb=document.querySelector('#seg .tr');tb.hidden=!ok;$('seg').style.setProperty('--n',ok?3:2);if(tr&&!ok){type='g'}$('fcL').hidden=type==='tr';$('ftoL').hidden=type!=='tr';$('faccT').textContent=type==='tr'?'Desde la cuenta':'Cuenta';$('accRow').style.gridTemplateColumns=type==='tr'&&!mq.matches?'1fr 1fr':'1fr';if(type==='tr'){const o=$('facc').querySelector('option[value=""]');if(o)o.remove();fillTo($('fto').value)}}
@@ -711,37 +780,79 @@ function renderTrend(){const ks=[];for(let i=5;i>=0;i--){const d=new Date(ym[0],
 $('trBars').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;go([+k.slice(0,4),+k.slice(5,7)-1]);scrollTo({top:0,behavior:'smooth'})});
 
 // ---- respaldo ----
-let dl=null;
 function bkData(){return {app:'mi-presupuesto',version:1,exportado:new Date().toISOString(),movs,ajustes:{cats:CATS,accts},topes:limits}}
 function csv(){const q=v=>{const t=String(v??'');return /[",;\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};const T={g:'Gasto',i:'Ingreso',tr:'Transferencia'};
  return '﻿'+['Fecha;Tipo;Monto;Categoría;Cuenta;Hacia;Detalle;Fijo'].concat(movs.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(m=>[m.d,T[m.t]||m.t,m.a,m.t==='tr'?'':m.c,accName(m.acc),m.t==='tr'?accName(m.to):'',m.n,m.r?(m.rt?`Cuota ${m.rq}/${m.rt}`:'Sí'):''].map(q).join(';'))).join('\n')}
-async function save(name,data,type){const msg=$('bkMsg');if(!dl){msg.textContent='Las descargas no están disponibles aquí. Usa "Copiar respaldo".';return}
- try{const r=await dl.save({filename:name,data});msg.textContent=r&&r.status==='delivered'?'Archivo enviado.':`Listo: ${name}`}catch(e){const c=e&&e.code;msg.textContent=c==='declined'?'Descarga cancelada.':c==='rate_limited'?'Ya hay una descarga pendiente; espera un momento.':c==='host_unavailable'?'Esta app no puede guardar archivos aquí. Ábrela en el navegador o en el computador, o usa "Copiar respaldo".':'No se pudo descargar. Usa "Copiar respaldo".'}}
+function save(name,data,type){const msg=$('bkMsg');
+ try{const url=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);msg.textContent=`Listo: ${name}`}
+ catch(e){msg.textContent='No se pudo descargar. Usa "Copiar respaldo".'}}
 const stamp=()=>todayStr;
 $('bkCsv').addEventListener('click',()=>save(`presupuesto-${stamp()}.csv`,csv(),'text/csv'));
 $('bkJson').addEventListener('click',()=>save(`respaldo-presupuesto-${stamp()}.json`,JSON.stringify(bkData()),'application/json'));
 $('bkCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(bkData()));$('bkMsg').textContent='Respaldo copiado. Pégalo en una nota o correo para guardarlo.'}catch(e){$('bkMsg').textContent='No se pudo copiar.'}});
 $('bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const msg=$('bkMsg');
- try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.movs))throw 0;const have=new Set(movs.map(m=>m.id));const add=d.movs.filter(m=>m&&m.id&&typeof m.d==='string'&&!have.has(m.id));
-  if(d.ajustes&&Array.isArray(d.ajustes.accts)){const ids=new Set(accts.map(a=>a.id));accts=accts.concat(d.ajustes.accts.filter(a=>a&&a.id&&!ids.has(a.id)));if(d.ajustes.cats){['g','i'].forEach(t=>{(d.ajustes.cats[t]||[]).forEach(c=>{if(!CATS[t].includes(c))CATS[t]=CATS[t].concat(c)})})}saveSet()}
-  for(const m of add)await putMov(m);msg.textContent=add.length?`Se restauraron ${add.length} movimientos que no estaban.`:'Todo lo del respaldo ya estaba en la app.';renderSet();render()}
- catch(err){msg.textContent='Ese archivo no es un respaldo de esta app.'}});
-(async()=>{try{if(window.claude&&claude.use)dl=await claude.use('downloads')}catch(e){}if(!dl){$('bkCsv').hidden=true;$('bkJson').hidden=true}})();
+ let d;try{d=JSON.parse(await f.text());if(!d||!Array.isArray(d.movs))throw 0}catch(err){msg.textContent='Ese archivo no es un respaldo de esta app.';return}
+ msg.textContent='Restaurando…';
+ try{await flush();const r=await api('/import',{method:'POST',body:d});await pull();
+  msg.textContent=(r.added?`Se restauraron ${r.added} movimientos que no estaban.`:'Todo lo del respaldo ya estaba en la app.')+(r.skipped?` ${r.skipped} no se pudieron leer.`:'');renderSet();render()}
+ catch(err){msg.textContent=err.status?err.message:'Necesitas conexión a internet para restaurar un respaldo.'}});
 
 // ---- arranque ----
-applySet(LS.get('pp_set',null));$('fd').value=defaultDate();setType('g');fillAcc(null);syncInert();loadLocal();
+// ---- sesión ----
+const LOCAL_KEYS=/^pp_/;
+function wipeLocal(){try{Object.keys(localStorage).filter(k=>LOCAL_KEYS.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
+ Q=[];movs=[];limits={};accts=[];CATS={g:[...DEFCATS.g],i:[...DEFCATS.i]};ptab='res';clearTimeout(retryT);clearTimeout(flushT)}
+function showAuth(msg,isErr){closeSheet();if(!$('setv').hidden){$('setv').hidden=true;document.body.classList.remove('setting')}$('appP').hidden=true;$('authv').hidden=false;$('aErr').textContent=isErr?msg||'':'';$('aNote').textContent=!isErr&&msg?msg:amNote();setTimeout(()=>$('aem').focus({preventScroll:true}),50)}
+function showApp(){$('authv').hidden=true;$('appP').hidden=false;$('meEmail').textContent=me?me.email:'';resetForm();render()}
+function onLoggedOut(expired){if(!me)return;me=null;showAuth(expired?'Tu sesión expiró. Inicia sesión de nuevo.':'',!!expired)}
+async function onLoggedIn(u){me=u;const owner=LS.get('pp_uid',null);
+ if(owner&&owner!==u.email)wipeLocal();
+ // Datos de la versión anterior de la app, guardados solo en este navegador: se suben una vez.
+ let legacy=null;if(!owner){const lm=LS.get('pp_movs',[]),ls=LS.get('pp_set',null),ll=LS.get('pp_lim',{});if(lm.length||ls||Object.keys(ll).length)legacy={app:'mi-presupuesto',version:1,movs:lm,ajustes:ls||undefined,topes:ll}}
+ applySet(LS.get('pp_set',null));loadLocal();showApp();syncUI();
+ if(legacy){try{const r=await api('/import',{method:'POST',body:legacy});LS.set('pp_uid',u.email);if(r.added)toast(`Se subieron a tu cuenta ${r.added} movimientos que estaban solo en este navegador.`)}
+  catch(e){if(!e.status||e.status>=500){online=false;syncUI();return}LS.set('pp_uid',u.email)}}
+ else LS.set('pp_uid',u.email);
+ await flush();await pull()}
+
+// ---- acceso: iniciar sesión / crear cuenta ----
+let amode='l';
+const amNote=()=>amode==='r'?'Usa al menos 8 caracteres. Tus datos quedan guardados en tu cuenta y los ves en todos tus dispositivos.':'';
+function setAmode(m){amode=m;$('aseg').dataset.m=m;$('aseg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('aGo').textContent=m==='l'?'Iniciar sesión':'Crear cuenta';$('apw').autocomplete=m==='l'?'current-password':'new-password';$('aErr').textContent='';$('aNote').textContent=amNote()}
+$('aseg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setAmode(b.dataset.m)});
+$('authF').addEventListener('submit',async e=>{e.preventDefault();const email=$('aem').value.trim(),password=$('apw').value;$('aErr').textContent='';
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){$('aErr').textContent='Escribe un correo válido.';$('aem').focus();return}
+ if(password.length<(amode==='r'?8:1)){$('aErr').textContent=amode==='r'?'La contraseña debe tener al menos 8 caracteres.':'Escribe tu contraseña.';$('apw').focus();return}
+ $('aGo').disabled=true;
+ try{const u=await api('/auth/'+(amode==='l'?'login':'register'),{method:'POST',body:{email,password},noAuth:true});$('apw').value='';await onLoggedIn(u)}
+ catch(err){$('aErr').textContent=err.status?err.message:'Sin conexión. Revisa tu internet e inténtalo de nuevo.';if(err.status===409)setTimeout(()=>{setAmode('l');$('aErr').textContent=err.message},0)}
+ $('aGo').disabled=false});
+
+// ---- tu cuenta (en Ajustes) ----
+$('logout').addEventListener('click',async()=>{if(Q.length)await flush();
+ if(Q.length&&!confirm(`Tienes ${Q.length} ${Q.length===1?'cambio que aún no se sube':'cambios que aún no se suben'} a tu cuenta. Si cierras sesión ${Q.length===1?'se perderá':'se perderán'}. ¿Cerrar sesión igual?`))return;
+ try{await api('/auth/logout',{method:'POST',body:{},noAuth:true})}catch(e){toast('Sin conexión: no se pudo cerrar la sesión. Inténtalo de nuevo.');return}
+ wipeLocal();me=null;showAuth('Cerraste sesión.')});
+$('delAcc').addEventListener('click',()=>{$('delF').hidden=false;$('delErr').textContent='';$('delPw').value='';$('delPw').focus()});
+$('delNo').addEventListener('click',()=>{$('delF').hidden=true});
+$('delF').addEventListener('submit',async e=>{e.preventDefault();const password=$('delPw').value;if(!password){$('delErr').textContent='Escribe tu contraseña.';return}
+ $('delGo').disabled=true;
+ try{await api('/account',{method:'DELETE',body:{password}});$('delF').hidden=true;$('delPw').value='';wipeLocal();me=null;showAuth('Tu cuenta y todos tus datos fueron eliminados.')}
+ catch(err){$('delErr').textContent=err.status?err.message:'Sin conexión. Inténtalo de nuevo cuando tengas internet.'}
+ $('delGo').disabled=false});
+
+// ---- arranque ----
+applySet(LS.get('pp_set',null));$('fd').value=defaultDate();setType('g');fillAcc(null);syncInert();
 (async()=>{
- let db=null,uid=null;
- try{if(window.claude&&claude.use){db=await claude.use('db');const u=await claude.use('user');uid=u?await u.id():null}}catch(e){}
- if(!db||!uid){setSync('Guardado solo en este navegador',false,'Tus datos se están guardando solo en este navegador. Abre la app con tu cuenta de Claude para no perderlos.');return}
- const base=db.doc('data/users/'+uid+'/presupuesto');movCol=base.collection('movs');limDoc=db.doc('data/users/'+uid+'/topes');
- const timer=setTimeout(()=>setSync('Sin conexión todavía',false,'No hay conexión con tu cuenta todavía: lo que ves puede estar desactualizado.'),10000);
- movCol.onSnapshot(snap=>{const first=mode!=='db';mode='db';movs=snap.docs.map(d=>d.data()).filter(Boolean);if(!snap.metadata.fromCache){clearTimeout(timer);setSync('Guardado en tu cuenta',true,'')}
-  if(first){const loc=LS.get('pp_movs',[]);const have=new Set(movs.map(m=>m.id));const pend=loc.filter(m=>!have.has(m.id));if(pend.length){(async()=>{const fail=[];for(const m of pend){try{await movCol.doc(m.id).set(m)}catch(e){fail.push(m)}}LS.set('pp_movs',fail);if(fail.length)toast(`${fail.length} ${fail.length===1?'movimiento sigue':'movimientos siguen'} solo en este navegador. Se reintentará al abrir la app de nuevo.`)})()}else if(loc.length)LS.set('pp_movs',[])}
-  render()},e=>{clearTimeout(timer);mode='local';loadLocal();setSync('Sin conexión a tu cuenta',false,'Se perdió la conexión con tu cuenta. Lo que agregues ahora queda solo en este navegador.')});
- setDoc=db.doc('data/users/'+uid+'/ajustes');setDoc.onSnapshot(s=>{if(s.exists){applySet(s.data());LS.set('pp_set',s.data());refreshForm();if(!$('setv').contains(document.activeElement))render()}else{const l=LS.get('pp_set',null);if(l)setDoc.set(l).catch(()=>{})}},()=>{});
- limDoc.onSnapshot(s=>{if(s.exists){limits={...(s.data().limits||{})};if(!$('cats').contains(document.activeElement))render()}else{const l=LS.get('pp_lim',{});if(Object.keys(l).length){limits=l;limDoc.set({limits:l}).catch(()=>{});render()}}},()=>{});
+ try{const u=await api('/me',{noAuth:true});await onLoggedIn(u)}
+ catch(e){
+  if(e.status===401){showAuth();return}
+  // Sin conexión: si este dispositivo ya tiene una sesión, abre con la copia local.
+  const owner=LS.get('pp_uid',null);
+  if(owner){me={email:owner};loadLocal();showApp();online=false;syncUI();return}
+  showAuth('Sin conexión. Conéctate a internet para iniciar sesión.',true)}
 })();
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 }
 </script>
 
