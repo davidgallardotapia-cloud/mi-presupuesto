@@ -1,0 +1,32 @@
+# Blueprint de Render: Render → New → Blueprint → elige este repo.
+# Crea la base PostgreSQL y un Web Service que sirve la API y el frontend en el mismo dominio.
+# Los planes "free" son para probar: revisa la sección "Costos" del README antes de lanzar.
+
+databases:
+  - name: mi-presupuesto-db
+    databaseName: presupuesto
+    user: presupuesto
+    plan: free
+    region: virginia
+    # Sin IPs externas permitidas: solo el Web Service (red privada de Render) puede conectarse.
+    ipAllowList: []
+
+services:
+  - type: web
+    name: mi-presupuesto
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mi-presupuesto-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
