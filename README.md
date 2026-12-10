@@ -62,24 +62,35 @@ Requisitos: Node 20 o superior y PostgreSQL.
 
 ## Desplegar en Render
 
+La app **no tiene una base de datos propia**: comparte la instancia PostgreSQL pagada `barbershop-db` (la de Agendasmart) y guarda todo en su propio esquema, `presupuesto`.
+
 1. En Render: **New → Blueprint** y elige este repositorio.
-2. Render lee `render.yaml` y crea:
-   - la base PostgreSQL `mi-presupuesto-db`, sin acceso desde IPs externas;
-   - el Web Service `mi-presupuesto`, que sirve la API y el frontend en el mismo dominio (sin CORS);
-   - `DATABASE_URL`, tomada de la base, y `JWT_SECRET`, generada al azar por Render. No tienes que escribir ningún secreto.
-3. Revisa los planes que muestra Render y confirma con **Apply**.
+2. Render lee `render.yaml` y crea el Web Service `mi-presupuesto`, que sirve la API y el frontend en el mismo dominio (sin CORS). Queda en **Oregon**, la misma región de `barbershop-db`, para conectarse por la red interna, y recibe estas variables:
+   - `DATABASE_URL`, tomada de `barbershop-db`;
+   - `DB_SCHEMA=presupuesto`;
+   - `JWT_SECRET`, generada al azar por Render. No tienes que escribir ningún secreto.
+3. Revisa el plan que muestra Render y confirma con **Apply**.
 4. Cuando termine el deploy, abre la URL `https://mi-presupuesto-xxxx.onrender.com`. Cada push a la rama principal vuelve a desplegar (`autoDeploy: true`).
 
-Para usar tu propio dominio: Web Service → Settings → Custom Domains. Render emite el certificado HTTPS.
+Para usar el dominio de Agendasmart (por ejemplo `presupuesto.agendasmart.cl`):
+
+1. En Render: Web Service → Settings → Custom Domains → Add.
+2. En el DNS del dominio, crea un `CNAME` con nombre `presupuesto` que apunte a la URL `.onrender.com` del servicio.
+3. Vuelve a Render y verifica. Render emite el certificado HTTPS.
+
+### Base compartida con Agendasmart
+
+- Al arrancar, el servidor crea el esquema `presupuesto` si no existe y fija `search_path` solo a ese esquema.
+- Si la conexión no queda dentro de él, o si alguna tabla de la app (`users`, `movements`, `settings`, `limits`) resuelve a otro esquema, **el servidor no arranca**. Así nunca lee ni escribe tablas de Agendasmart con el mismo nombre, como `public.users`.
+- Ambas apps usan el mismo usuario de base de datos: la separación es por esquema, no por permisos.
+- Ambas comparten el disco y la capacidad del plan de `barbershop-db`.
+- Para respaldar o borrar solo los datos de Mi presupuesto: `pg_dump --schema=presupuesto` o `DROP SCHEMA presupuesto CASCADE`. Hazlo con cuidado, es la base de producción de Agendasmart.
+- En local, `DB_SCHEMA` puede quedar vacío y las tablas se crean en `public` de tu base de pruebas.
 
 ### Costos
 
-`render.yaml` usa los planes **free**, que sirven para probar pero no para vender:
-
-- La base de datos gratuita de Render **expira a los 30 días** y no tiene respaldos.
-- El Web Service gratuito se duerme tras unos minutos sin uso, y la primera visita después tarda en responder.
-
-Antes de abrir la app a clientes, cambia en `render.yaml` (o en el panel de Render) `plan: free` por un plan pagado, tanto en la base de datos como en el Web Service. Los precios están en https://render.com/pricing.
+- Base de datos: sin costo extra, porque usa `barbershop-db`, que ya pagas.
+- Web Service: plan **free**, que se duerme tras unos minutos sin uso; la primera visita después tarda en responder. Para tenerlo siempre activo, cambia `plan: free` por `plan: starter` en `render.yaml`. Los precios están en https://render.com/pricing.
 
 ## API
 
