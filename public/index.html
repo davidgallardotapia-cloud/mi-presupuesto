@@ -140,6 +140,23 @@ svg{flex:none}
 .chip button{border:0;background:transparent;min-height:32px;min-width:32px;padding:0;border-radius:99px;display:grid;place-items:center;color:var(--mut)}
 .chip svg{width:13px;height:13px}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+@media(max-width:480px){.top .brand{flex-basis:100%}.mnav{flex:1 1 0;min-width:0}.mnav b{min-width:0;flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mnav #today{flex:none;padding:0 10px}.mnav i{flex:none}.mnav button{padding:0 6px}}
+body.selmode #more{display:none!important}
+.selbtn{border:0;background:var(--soft);color:var(--ink);font-weight:600;font-size:14px;min-height:44px;padding:0 14px;border-radius:12px}.selbtn[hidden]{display:none}
+.selm .mv{position:relative;padding-left:48px}.selm .mv .ed{display:none}
+.selm .mv::before{content:"";position:absolute;left:10px;top:50%;width:24px;height:24px;border-radius:50%;border:2px solid color-mix(in srgb,var(--mut) 60%,transparent);transform:translateY(-50%);transition:background 140ms ease,border-color 140ms ease}
+.selm .mv.on::before{background:var(--in) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--in)}
+.selm .mv.on{background:color-mix(in srgb,var(--in) 8%,transparent)}
+.selbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;width:min(560px,calc(100vw - 24px));background:var(--surf);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px -12px rgba(0,0,0,.55);padding:12px;display:grid;gap:10px;animation:dlgIn 220ms var(--ease)}.selbar[hidden]{display:none}
+.selr1{display:flex;align-items:center;gap:8px}.selr1 b{flex:1;font-weight:600}
+.sela{border:0;background:transparent;color:var(--ink);font-weight:600;min-height:40px;padding:0 10px;border-radius:10px}
+.selr2{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
+.selm2{display:grid;gap:4px;font-size:12px;margin:0}.selm2 input{min-height:44px;font-size:16px}
+.selgo{border:0;background:var(--tab);color:var(--tabtx);font-weight:600;min-height:44px;padding:0 16px;border-radius:12px}
+.seldel{border:1px solid color-mix(in srgb,var(--out) 40%,var(--line));background:transparent;color:var(--out);font-weight:600;min-height:44px;padding:0 14px;border-radius:12px}.seldel.arm{background:#c92a31;color:#fff;border-color:#c92a31}
+.selgo:disabled,.seldel:disabled{opacity:.45}
+body.selmode .fab{display:none!important}body.selmode #pMovs{padding-bottom:200px!important}
+
 .rem{display:grid;gap:12px;padding:14px;border-radius:14px;background:var(--soft);margin-bottom:10px}
 .remt{display:grid;gap:2px}.remt b{font-weight:600}.remt small{color:var(--mut);font-size:13px}
 .remc{display:grid;grid-template-columns:minmax(0,1fr) 8.5em;gap:8px}
@@ -430,12 +447,13 @@ body.acct #pHero>:not(.form){display:none!important}
 </section>
 <section class="wrap" style="padding-bottom:120px" id="pMovs">
  <div class="panel">
-  <div class="lhead"><h2>Movimientos</h2><div class="search" id="searchBox" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar" aria-label="Buscar por detalle o categoría"></div></div>
+  <div class="lhead"><h2>Movimientos</h2><div class="search" id="searchBox" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar" aria-label="Buscar por detalle o categoría"></div><button type="button" class="selbtn" id="selOn" hidden>Seleccionar</button></div>
   <div id="list"></div>
   <button class="more" id="more" hidden></button>
  </div>
 </section>
 </main>
+<div class="selbar" id="selBar" hidden><div class="selr1"><b id="selN">0 seleccionados</b><button type="button" class="sela" id="selAll">Todos</button><button type="button" class="sela" id="selX">Cancelar</button></div><div class="selr2"><label class="selm2">Mover a<input type="month" id="selMonth" aria-label="Mes de destino"></label><button type="button" class="selgo" id="selMove">Mover</button><button type="button" class="seldel" id="selDel">Eliminar</button></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
 </div>
@@ -696,7 +714,7 @@ const prevDate=()=>new Date(ym[0],ym[1]-1,1);
 const prevKey=()=>{const d=prevDate();return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
 const pshort=()=>prevDate().toLocaleDateString('es-CL',{month:'short'}).replace('.','');
 function render(){
- const dt=new Date(ym[0],ym[1],1);$('mlabel').textContent=cap(dt.toLocaleDateString('es-CL',{month:'long',year:'numeric'}));$('mshort').textContent=dt.toLocaleDateString('es-CL',{month:'long'});
+ const dt=new Date(ym[0],ym[1],1);$('mlabel').textContent=matchMedia('(max-width:480px)').matches?cap(dt.toLocaleDateString('es-CL',{month:'long'}))+' '+dt.getFullYear():cap(dt.toLocaleDateString('es-CL',{month:'long',year:'numeric'}));$('mshort').textContent=dt.toLocaleDateString('es-CL',{month:'long'});
  const mm=monthMovs().filter(m=>!isSh(m));const tin=mm.filter(m=>m.t==='i').reduce((s,m)=>s+(+m.a||0),0);const tout=mm.filter(m=>m.t==='g').reduce((s,m)=>s+(+m.a||0),0);
  const mainA=accts.find(a=>a.main)||accts.find(a=>!a.sh);let sal=tin-tout;$('slab').textContent='Saldo de';
  if(mainA){const end=monthKey()+'-31';const at=end<todayStr?end:todayStr;sal=accBal(mainA,at);if(at===todayStr){$('slab').textContent='Saldo disponible hoy';$('mshort').textContent=''}else{$('slab').textContent='Saldo al cierre de'}}
@@ -732,18 +750,18 @@ function renderCats(mm,tin){
 function dayLabel(d){if(d===todayStr)return'Hoy';if(d===yStr)return'Ayer';return cap(new Date(d+'T12:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'short'}).replace('.',''))}
 function daysHTML(mm,forAcc){const days=[];mm.forEach(m=>{const g=days[days.length-1];if(g&&g.d===m.d)g.items.push(m);else days.push({d:m.d,items:[m]})});
  return days.map(g=>{const net=g.items.reduce((s,m)=>s+(forAcc?accDelta(m,forAcc):(m.t==='tr'?0:m.t==='i'?m.a:-m.a)),0);
-  return `<div class="day"><div class="dlghd"><span>${esc(dayLabel(g.d))}</span><span class="num">${net>0?'+':net<0?'−':''}${fmt(Math.abs(net))}</span></div>${g.items.map(m=>{const dv=forAcc?accDelta(m,forAcc):0;const amt=forAcc?`<span class="amtv num ${dv>0?'i':m.t==='tr'?'tr':''}">${dv>0?'+':'−'}${fmt(Math.abs(dv))}</span>`:`<span class="amtv num ${m.t==='i'?'i':m.t==='tr'?'tr':''}">${m.t==='i'?'+':m.t==='tr'?'':'−'}${fmt(m.a)}</span>`;
+  return `<div class="day"><div class="dhead"><span>${esc(dayLabel(g.d))}</span><span class="num">${net>0?'+':net<0?'−':''}${fmt(Math.abs(net))}</span></div>${g.items.map(m=>{const dv=forAcc?accDelta(m,forAcc):0;const amt=forAcc?`<span class="amtv num ${dv>0?'i':m.t==='tr'?'tr':''}">${dv>0?'+':'−'}${fmt(Math.abs(dv))}</span>`:`<span class="amtv num ${m.t==='i'?'i':m.t==='tr'?'tr':''}">${m.t==='i'?'+':m.t==='tr'?'':'−'}${fmt(m.a)}</span>`;
    return `<button type="button" class="mv${m.id===flashId?' new':''}" data-e="${esc(m.id)}" aria-label="Editar ${esc(m.n||m.c)}">${m.t==='tr'?TRI:icon(m.c,m.t==='i'?'i':'g')}<span><span class="t">${esc(m.n||m.c)}${m.r?`<span class="tag">${m.rt?'Cuota '+m.rq+'/'+m.rt:m.re?'Hasta '+esc(monShort(m.re)):'Fijo'}</span>`:''}${m.pm&&m.pm!==m.d.slice(0,7)?`<span class="tag">Para ${esc(monShort(m.pm))}</span>`:''}</span><span class="s">${m.t==='tr'?esc((accName(m.acc)||'?')+' → '+(accName(m.to)||'?')):esc(m.n?m.c:(m.t==='i'?'Ingreso':'Gasto'))+(m.acc&&accName(m.acc)&&!forAcc?' · '+esc(accName(m.acc)):'')}</span></span>${amt}<span class="ed" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Editar</span></button>`}).join('')}</div>`}).join('')}
 function accDelta(m,id){if(m.t==='tr')return m.to===id?m.a:(m.acc===id?-m.a:0);if(m.acc!==id)return 0;return m.t==='i'?m.a:-m.a}
 function bindEdit(el){el.querySelectorAll('[data-e]').forEach(b=>b.addEventListener('click',()=>startEdit(b.dataset.e,b)))}
 let showAll=false;
 function renderList(){
  const q=$('q').value.trim().toLowerCase();const all=monthMovs();
- $('searchBox').hidden=all.length<=4&&!q;
+ $('searchBox').hidden=all.length<=4&&!q;$('selOn').hidden=!all.length||selMode;
  const mm=all.filter(m=>!q||(m.n||'').toLowerCase().includes(q)||(m.c||'').toLowerCase().includes(q)).sort((a,b)=>b.d.localeCompare(a.d)||(b.ts||0)-(a.ts||0));
  if(!mm.length){$('list').innerHTML=`<div class="empty" style="margin-top:14px">${q?'Nada coincide con la búsqueda.':'Sin movimientos este mes. Toca + o usa el formulario para agregar el primero.'}</div>`;$('more').hidden=!q;$('more').textContent='Ver menos';return}
- const sh=showAll||q?mm:mm.slice(0,4);
- $('list').innerHTML=daysHTML(sh);flashId=null;bindEdit($('list'));
+ const sh=showAll||q||selMode?mm:mm.slice(0,4);
+ $('list').innerHTML=daysHTML(sh);flashId=null;bindEdit($('list'));$('list').classList.toggle('selm',selMode);if(selMode){sel.forEach(id=>{if(!mm.some(m=>m.id===id))sel.delete(id)});$('list').querySelectorAll('[data-e]').forEach(b=>{const on=sel.has(b.dataset.e);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});selUI()}
  $('more').hidden=mm.length<=4&&!showAll;$('more').textContent=showAll?'Ver menos':`Ver los ${mm.length} de ${new Date(ym[0],ym[1],1).toLocaleDateString('es-CL',{month:'long'})}`}
 $('more').addEventListener('click',()=>{showAll=!showAll;renderList()});
 
@@ -879,6 +897,22 @@ function remWeekUrl(){const day=$('remDay').value,[h,m]=($('remTime').value||'20
 function renderRem(){const pr=LS.get('pp_rem',{d:'MO',t:'20:00'});if(document.activeElement!==$('remDay'))$('remDay').value=pr.d;if(document.activeElement!==$('remTime'))$('remTime').value=pr.t;$('remWeek').href=remWeekUrl();
  const cs=accts.filter(a=>kindOf(a)==='cc');$('remCards').innerHTML=cs.length?cs.map(a=>+a.pag?`<div class="rem"><div class="remt"><b>Pago de ${esc(a.name||'tarjeta')}</b><small>Todos los meses el día ${+a.pag}, a las 10:00.</small></div><a class="calbtn" href="${esc(gcalPay(a))}" target="_blank" rel="noopener">${GCI}Agregar a Google Calendar</a></div>`:`<div class="rem"><div class="remt"><b>Pago de ${esc(a.name||'tarjeta')}</b><small>Pon el día de pago de esta tarjeta en Cuentas para crear su recordatorio.</small></div></div>`).join(''):''}
 ['change','input'].forEach(ev=>{$('remDay').addEventListener(ev,()=>{LS.set('pp_rem',{d:$('remDay').value,t:$('remTime').value});$('remWeek').href=remWeekUrl()});$('remTime').addEventListener(ev,()=>{LS.set('pp_rem',{d:$('remDay').value,t:$('remTime').value});$('remWeek').href=remWeekUrl()})});
+
+// ---- seleccionar varios movimientos ----
+var selMode=false,sel=new Set();
+function selUI(){const n=sel.size;$('selN').textContent=n?`${n} ${n===1?'seleccionado':'seleccionados'}`:'Toca los movimientos';$('selMove').disabled=!n||!$('selMonth').value;$('selDel').disabled=!n;$('selDel').classList.remove('arm');$('selDel').textContent='Eliminar';
+ const all=monthMovs();$('selAll').textContent=n&&n===all.length?'Ninguno':'Todos'}
+function selStart(){selMode=true;sel.clear();const d=new Date(ym[0],ym[1]+1,1);$('selMonth').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;document.body.classList.add('selmode');$('selBar').hidden=false;renderList();selUI()}
+function selEnd(){selMode=false;sel.clear();document.body.classList.remove('selmode');$('selBar').hidden=true;renderList()}
+$('selOn').addEventListener('click',selStart);$('selX').addEventListener('click',selEnd);
+$('list').addEventListener('click',e=>{if(!selMode)return;const b=e.target.closest('[data-e]');if(!b)return;e.stopPropagation();e.preventDefault();const id=b.dataset.e;if(sel.has(id))sel.delete(id);else sel.add(id);const on=sel.has(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);selUI()},true);
+$('selAll').addEventListener('click',()=>{const all=monthMovs();if(sel.size===all.length)sel.clear();else all.forEach(m=>sel.add(m.id));renderList()});
+$('selMonth').addEventListener('change',selUI);$('selMonth').addEventListener('input',selUI);
+$('selMove').addEventListener('click',()=>{const t=$('selMonth').value;if(!/^\d{4}-\d{2}$/.test(t)||!sel.size)return;const [y,mo]=t.split('-').map(Number);const last=new Date(y,mo,0).getDate();
+ const olds=movs.filter(m=>sel.has(m.id)).map(m=>({...m}));olds.forEach(m=>{const day=Math.min(+m.d.slice(8,10)||1,last);putMov({...m,d:`${t}-${pad(day)}`,pm:''})});
+ const n=olds.length,mes=new Date(y,mo-1,1).toLocaleDateString('es-CL',{month:'long'});selEnd();go([y,mo-1]);toast(`${n} ${n===1?'movimiento movido':'movimientos movidos'} a ${mes}`,()=>{olds.forEach(m=>putMov(m))})});
+$('selDel').addEventListener('click',()=>{if(!sel.size)return;const b=$('selDel');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent=`¿Eliminar ${sel.size}?`;return}
+ const olds=movs.filter(m=>sel.has(m.id)).map(m=>({...m}));olds.forEach(m=>delMov(m.id));const n=olds.length;selEnd();toast(`${n} ${n===1?'movimiento eliminado':'movimientos eliminados'}`,()=>{olds.forEach(m=>putMov(m))})});
 
 function renameCat(t,old,nv){nv=nv.trim().slice(0,30);if(!nv||nv===old)return true;if(CATS[t].some(x=>x.toLowerCase()===nv.toLowerCase()&&x!==old)){toast('Esa categoría ya existe.');return false}
  CATS={...CATS,[t]:CATS[t].map(x=>x===old?nv:x)};saveSet();
