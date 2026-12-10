@@ -224,8 +224,8 @@ body.selmode .fab{display:none!important}body.selmode #pMovs{padding-bottom:200p
 .catbtn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:var(--soft);border-radius:14px;padding:10px 14px 10px 10px;min-height:60px;color:var(--ink);font:inherit;transition:transform 160ms var(--ease)}
 .catbtn:active{transform:scale(.98)}.catbtn .cbt{display:grid;gap:2px}.catbtn b{font-weight:600;font-size:16px}.catbtn small{color:var(--mut);font-size:13px}.catbtn>svg{width:18px;height:18px;color:var(--mut)}
 #catDlg,#cvDlg{border:0;padding:0;background:var(--surf);color:var(--ink);width:min(460px,calc(100vw - 32px));max-height:min(640px,86dvh);border-radius:20px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);display:none;flex-direction:column;overflow:hidden}
-#catDlg,#cvDlg[open]{display:flex;animation:dlgIn 260ms var(--ease)}
-#catDlg,#cvDlg::backdrop{background:rgba(0,0,0,.45);animation:fadeIn 200ms ease}
+#catDlg[open],#cvDlg[open]{display:flex;animation:dlgIn 260ms var(--ease)}
+#catDlg::backdrop,#cvDlg::backdrop{background:rgba(0,0,0,.45);animation:fadeIn 200ms ease}
 @keyframes dlgIn{from{opacity:0;transform:translateY(12px) scale(.98)}}@keyframes fadeIn{from{opacity:0}}
 .dlghd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 18px 10px 20px}.dlghd h2{margin:0;font-size:19px}
 .dx{border:0;background:var(--soft);color:var(--ink);width:40px;height:40px;border-radius:99px;display:grid;place-items:center;padding:0;flex:none}.dx svg{width:16px;height:16px}
