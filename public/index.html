@@ -140,6 +140,33 @@ svg{flex:none}
 .chip button{border:0;background:transparent;min-height:32px;min-width:32px;padding:0;border-radius:99px;display:grid;place-items:center;color:var(--mut)}
 .chip svg{width:13px;height:13px}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.aclist{display:grid;gap:8px;margin-bottom:14px}
+.acrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:var(--soft);border-radius:14px;padding:10px 12px 10px 10px;min-height:62px;color:var(--ink);font:inherit;transition:transform 160ms var(--ease)}
+.acrow:active{transform:scale(.98)}.acrow .ci{width:38px;height:38px;border-radius:11px;background:var(--surf);color:var(--ink)}.acrow .ci svg{width:18px;height:18px}
+.acrow .an{display:grid;gap:2px;min-width:0}.acrow .an b{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acrow .an small{color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acrow .ab{font-weight:600;font-size:15px;white-space:nowrap}.acrow .ab.neg{color:var(--out)}.acrow>svg{width:16px;height:16px;color:var(--mut)}
+.acempty{padding:16px;border-radius:14px;background:var(--soft);color:var(--mut);font-size:14px}
+#acDlg{border:0;padding:0;background:var(--surf);color:var(--ink);width:min(500px,calc(100vw - 32px));max-height:min(720px,88dvh);border-radius:20px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);display:none;flex-direction:column;overflow:hidden}
+#acDlg[open]{display:flex;animation:dlgIn 260ms var(--ease)}#acDlg::backdrop{background:rgba(0,0,0,.45);animation:fadeIn 200ms ease}
+@media(max-width:600px){#acDlg{width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:90dvh}}
+.acbody{overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 8px;flex:1}
+#acDlg .arow{display:grid;grid-template-columns:1fr;gap:14px;border:0;padding:0;margin:0}
+#acDlg .rmA{display:none!important}
+#acDlg .acl{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--mut)}#acDlg .acl small{font-weight:400;font-size:12.5px}
+#acDlg .ini{text-align:left}
+#acDlg .opt{display:flex;flex-wrap:wrap;gap:10px 16px}#acDlg .opt select{width:100%}
+#acDlg .cc{grid-template-columns:1fr 1fr}
+.acdel{border:1px solid color-mix(in srgb,var(--out) 40%,var(--line));background:transparent;color:var(--out);font-weight:600;min-height:46px;width:100%;border-radius:12px;margin:18px 0 6px}.acdel.arm{background:#c92a31;color:#fff;border-color:#c92a31}
+.acft{padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.acft .go{width:100%;border-radius:14px}
+
+.cat.go2{cursor:pointer;border-radius:14px;margin-inline:-8px;padding-inline:8px;transition:background 160ms ease}
+@media(hover:hover){.cat.go2:hover{background:var(--soft)}}.cat.go2:active{background:var(--soft)}
+.cat.go2:focus-visible{outline:2px solid var(--in);outline-offset:2px}
+.cvh{display:flex;align-items:center;gap:12px;min-width:0}.cvh h2{margin:0;font-size:19px}.cvh small{color:var(--mut);font-size:13px}
+.cvsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;padding:6px 18px 12px}
+.cvsum div{background:var(--soft);border-radius:12px;padding:10px 12px;display:grid;gap:2px}.cvsum small{color:var(--mut);font-size:12px}.cvsum b{font-size:17px}
+.cvlist{padding:0 14px 16px}.cvlist .day:first-child{margin-top:4px}
+
 @media(max-width:480px){.top .brand{flex-basis:100%}.mnav{flex:1 1 0;min-width:0}.mnav b{min-width:0;flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mnav #today{flex:none;padding:0 10px}.mnav i{flex:none}.mnav button{padding:0 6px}}
 body.selmode #more{display:none!important}
 .selbtn{border:0;background:var(--soft);color:var(--ink);font-weight:600;font-size:14px;min-height:44px;padding:0 14px;border-radius:12px}.selbtn[hidden]{display:none}
@@ -196,9 +223,9 @@ body.selmode .fab{display:none!important}body.selmode #pMovs{padding-bottom:200p
 .catbtns{display:grid;gap:8px}
 .catbtn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:var(--soft);border-radius:14px;padding:10px 14px 10px 10px;min-height:60px;color:var(--ink);font:inherit;transition:transform 160ms var(--ease)}
 .catbtn:active{transform:scale(.98)}.catbtn .cbt{display:grid;gap:2px}.catbtn b{font-weight:600;font-size:16px}.catbtn small{color:var(--mut);font-size:13px}.catbtn>svg{width:18px;height:18px;color:var(--mut)}
-#catDlg{border:0;padding:0;background:var(--surf);color:var(--ink);width:min(460px,calc(100vw - 32px));max-height:min(640px,86dvh);border-radius:20px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);display:none;flex-direction:column;overflow:hidden}
-#catDlg[open]{display:flex;animation:dlgIn 260ms var(--ease)}
-#catDlg::backdrop{background:rgba(0,0,0,.45);animation:fadeIn 200ms ease}
+#catDlg,#cvDlg{border:0;padding:0;background:var(--surf);color:var(--ink);width:min(460px,calc(100vw - 32px));max-height:min(640px,86dvh);border-radius:20px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);display:none;flex-direction:column;overflow:hidden}
+#catDlg,#cvDlg[open]{display:flex;animation:dlgIn 260ms var(--ease)}
+#catDlg,#cvDlg::backdrop{background:rgba(0,0,0,.45);animation:fadeIn 200ms ease}
 @keyframes dlgIn{from{opacity:0;transform:translateY(12px) scale(.98)}}@keyframes fadeIn{from{opacity:0}}
 .dlghd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 18px 10px 20px}.dlghd h2{margin:0;font-size:19px}
 .dx{border:0;background:var(--soft);color:var(--ink);width:40px;height:40px;border-radius:99px;display:grid;place-items:center;padding:0;flex:none}.dx svg{width:16px;height:16px}
@@ -215,7 +242,7 @@ body.selmode .fab{display:none!important}body.selmode #pMovs{padding-bottom:200p
 #catAdd{padding:12px 18px 6px;border-top:1px solid var(--line)}#catAdd input{font-size:16px}
 .cmsg{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:0;max-height:0;overflow:hidden;padding:0 20px;font-size:13px;color:var(--mut);transition:max-height 200ms var(--ease),padding 200ms var(--ease)}.cmsg.on{max-height:60px;padding:6px 20px 14px}
 .cmsg button{border:0;background:transparent;color:var(--ink);font-weight:600;min-height:36px;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:600px){#catDlg{width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:88dvh;padding-bottom:env(safe-area-inset-bottom)}@keyframes dlgIn{from{transform:translateY(40px);opacity:.6}}}
+@media(max-width:600px){#catDlg,#cvDlg{width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:88dvh;padding-bottom:env(safe-area-inset-bottom)}@keyframes dlgIn{from{transform:translateY(40px);opacity:.6}}}
 
 .arow{display:grid;grid-template-columns:minmax(0,1fr) 10em 44px;gap:6px 8px;margin-bottom:14px}.arow .shl{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);font-weight:400}.arow .shl input{width:18px;height:18px;min-height:0}
 @media(max-width:480px){.arow{grid-template-columns:minmax(0,1fr) 7.5em 44px}}
@@ -306,13 +333,15 @@ body.setting .fab{display:none!important}
  <div class="onbbody" id="onbBody"></div>
  <div class="onbft"><button type="button" class="onbback" id="onbBack">Atrás</button><button type="button" class="go onbnext" id="onbNext" autofocus>Empezar</button></div>
 </dialog>
+  <dialog id="acDlg" aria-labelledby="acTitle"><div class="dlghd"><h2 id="acTitle">Editar cuenta</h2><button type="button" class="dx" id="acX" aria-label="Cerrar"></button></div><div class="acbody"><div id="arows"></div><p class="oerr" id="acMsg" role="alert"></p><button type="button" class="acdel" id="acDel">Eliminar cuenta</button></div><div class="acft"><button type="button" class="go" id="acOk">Listo</button></div></dialog>
+  <dialog id="cvDlg" aria-labelledby="cvTitle"><div class="dlghd"><div class="cvh"><span id="cvIc"></span><div><h2 id="cvTitle"></h2><small id="cvSub"></small></div></div><button type="button" class="dx" id="cvX" aria-label="Cerrar"></button></div><div class="cvsum" id="cvSum"></div><div class="clist cvlist" id="cvList"></div></dialog>
   <dialog id="catDlg" aria-labelledby="catTitle"><div class="dlghd"><h2 id="catTitle">Categorías</h2><button type="button" class="dx" id="catX" aria-label="Cerrar"></button></div><ul class="clist" id="catList"></ul><form class="addrow" id="catAdd" novalidate><input id="catNew" maxlength="30" placeholder="Nueva categoría" aria-label="Nueva categoría"><button class="sp">Agregar</button></form><div class="cmsg" id="catMsgW"><span id="catMsg" role="status"></span><button type="button" id="catUndo" hidden>Deshacer</button></div></dialog>
   <div class="panel" style="grid-column:1/-1"><h2>Recordatorios</h2><p class="mut small" style="margin:6px 0 16px">Se guardan en tu Google Calendar y se repiten solos, con los avisos que tengas configurados ahí.</p><div class="rem"><div class="remt"><b>Anotar mis gastos</b><small>Una vez por semana, para no olvidar nada.</small></div><div class="remc"><select id="remDay" aria-label="Día"><option value="MO">Lunes</option><option value="TU">Martes</option><option value="WE">Miércoles</option><option value="TH">Jueves</option><option value="FR">Viernes</option><option value="SA">Sábado</option><option value="SU">Domingo</option></select><input id="remTime" type="time" value="20:00" aria-label="Hora"></div><a class="calbtn" id="remWeek" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg>Agregar a Google Calendar</a></div><div id="remCards"></div></div>
   <div class="panel" style="grid-column:1/-1"><h2>Respaldo</h2><p class="mut small" style="margin:6px 0 12px">Descarga una copia de todos tus movimientos. El CSV se abre en Excel o Google Sheets; el respaldo completo sirve para restaurar la app tal como está.</p><div class="bk"><button type="button" class="sp" id="bkCsv">Descargar CSV</button><button type="button" class="sp" id="bkJson">Descargar respaldo</button><button type="button" class="sp" id="bkCopy">Copiar respaldo</button><label class="sp bkin">Restaurar respaldo<input type="file" id="bkFile" accept=".json,application/json"></label></div><p id="bkMsg" class="mut small" style="margin:10px 0 0" role="status"></p></div>
   <div class="panel" style="grid-column:1/-1"><h2>Tu cuenta</h2><p class="mut small" style="margin:6px 0 12px">Sesión iniciada como <b id="meEmail" style="color:var(--ink)"></b>.</p><div class="bk"><button type="button" class="sp" id="logout">Cerrar sesión</button><button type="button" class="dz" id="delAcc">Eliminar mi cuenta</button></div>
    <form id="delF" class="delf" hidden novalidate><p class="small" style="margin:0">Se borrarán tu cuenta y todos tus movimientos, cuentas y topes. <b>No se puede deshacer.</b> Si quieres conservarlos, descarga antes el respaldo.</p><label>Escribe tu contraseña para confirmar<input id="delPw" type="password" autocomplete="current-password" maxlength="72"></label><p id="delErr" class="err" role="alert"></p><div class="bk"><button class="dz" id="delGo">Eliminar definitivamente</button><button type="button" id="delNo">Cancelar</button></div></form></div>
   <div class="panel" style="grid-column:1/-1"><h2>Gastos fijos</h2><p class="mut small" style="margin:6px 0 10px">Se te ofrecen cada mes para copiarlos. Los que van en cuotas o tienen mes final se detienen solos; los demás, termínalos aquí cuando ya no se cobren.</p><div id="fxl"></div></div>
-  <div class="panel" style="grid-column:1/-1"><h2>Cuentas</h2><p class="mut small" style="margin:6px 0 14px">Por ejemplo cuenta corriente, cuenta RUT, efectivo o tarjeta de crédito. El saldo inicial es lo que tenía cada una al empezar a usar la app; para una tarjeta de crédito con deuda, ponlo en negativo con un signo menos.</p><div id="arows"></div><button class="sp" id="addAcc">+ Cuenta</button> <button type="button" class="sp onbopen" id="onbOpen">Asistente de configuración</button></div>
+  <div class="panel" style="grid-column:1/-1"><h2>Cuentas</h2><p class="mut small" style="margin:6px 0 14px">Por ejemplo cuenta corriente, cuenta RUT, efectivo o tarjeta de crédito. El saldo inicial es lo que tenía cada una al empezar a usar la app; para una tarjeta de crédito con deuda, ponlo en negativo con un signo menos.</p><div id="acList" class="aclist"></div><button class="sp" id="addAcc">+ Cuenta</button> <button type="button" class="sp onbopen" id="onbOpen">Asistente de configuración</button></div>
  </div>
  <p class="mut small" style="margin-top:14px">Si quitas una categoría o una cuenta, los movimientos que ya la usan se mantienen.</p>
 </section>
@@ -745,7 +774,7 @@ function renderCats(mm,tin){
   const meta=l?(over?`Te pasaste por ${fmt(s-l)} · tope ${fmt(l)}`:s===l?`Tope alcanzado · ${fmt(l)}`:`Quedan ${fmt(l-s)} de ${fmt(l)}`):'';
   const dv=s-(pb[c]||0);const cmp=hasPrev&&(s||pb[c])&&dv?` · <span class="${dv>0?'up':'dn'}">${dv>0?'+':'−'}${esc(fmt(Math.abs(dv)))} vs ${esc(pshort())}</span>`:'';
   const lim=showLim?`<input data-c="${esc(c)}" inputmode="numeric" placeholder="Tope mensual" aria-label="Tope mensual de ${esc(c)}" value="${l?l.toLocaleString('es-CL'):''}">`:'';
-  return `<div class="cat">${icon(c,'g')}<b>${esc(c)}</b><div class="v"><span class="num">${fmt(s)}</span>${lim}</div><div class="bar"><i class="${over?'over':''}" style="transform:scaleX(${w.toFixed(3)})"></i></div>${meta||cmp?`<div class="meta${over?' over':''}">${esc(meta||(s?'':'Sin gasto este mes'))}${meta||!s?cmp:cmp.replace(/^ · /,'')}</div>`:''}</div>`}).join('');
+  return `<div class="cat${showLim?'':' go2'}"${showLim?'':` role="button" tabindex="0" data-cv="${esc(c)}" aria-label="Ver movimientos de ${esc(c)}"`}>${icon(c,'g')}<b>${esc(c)}</b><div class="v"><span class="num">${fmt(s)}</span>${lim}</div><div class="bar"><i class="${over?'over':''}" style="transform:scaleX(${w.toFixed(3)})"></i></div>${meta||cmp?`<div class="meta${over?' over':''}">${esc(meta||(s?'':'Sin gasto este mes'))}${meta||!s?cmp:cmp.replace(/^ · /,'')}</div>`:''}</div>`}).join('');
  $('cats').querySelectorAll('input').forEach(inp=>{inp.addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,10);e.target.value=d?Number(d).toLocaleString('es-CL'):'';limits={...limits};if(d)limits[inp.dataset.c]=Number(d);else delete limits[inp.dataset.c];saveLimits()});inp.addEventListener('change',()=>render())})}
 function dayLabel(d){if(d===todayStr)return'Hoy';if(d===yStr)return'Ayer';return cap(new Date(d+'T12:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'short'}).replace('.',''))}
 function daysHTML(mm,forAcc){const days=[];mm.forEach(m=>{const g=days[days.length-1];if(g&&g.d===m.d)g.items.push(m);else days.push({d:m.d,items:[m]})});
@@ -796,10 +825,10 @@ function renderSet(){renderFx();renderRem();
  const chip=(t,c)=>`<span class="chip"><button type="button" class="cname" data-ed="${t}" data-c="${esc(c)}" aria-label="Cambiar nombre de ${esc(c)}">${esc(c)}</button><button type="button" data-rm="${t}" data-c="${esc(c)}" aria-label="Quitar ${esc(c)}">${XI}</button></span>`;
  $('cntG').textContent=CATS.g.length+(CATS.g.length===1?' categoría':' categorías');$('cntI').textContent=CATS.i.length+(CATS.i.length===1?' categoría':' categorías');if($('catDlg').open&&!$('catList').querySelector('.cedit'))renderCatList();
  if($('arows').contains(document.activeElement))return;
- $('arows').innerHTML=accts.length?`<div class="ahead"><span>Nombre</span><span style="text-align:right">Saldo inicial</span><span></span></div>`+accts.map(a=>{const k=kindOf(a);const opt=(v,t)=>`<option value="${v}"${k===v?' selected':''}>${t}</option>`;
-  return `<div class="arow" data-id="${esc(a.id)}"><input class="nm" value="${esc(a.name)}" maxlength="40" placeholder="Ej: Cuenta corriente" aria-label="Nombre de la cuenta"><input class="ini" value="${a.ini?esc((a.ini<0?'-':'')+Math.abs(a.ini).toLocaleString('es-CL')):''}" inputmode="text" placeholder="0" aria-label="Saldo inicial"><button type="button" class="rmA" aria-label="Quitar cuenta ${esc(a.name)}">${XI}</button>
-  <div class="opt"><select class="kind" aria-label="Tipo de cuenta">${opt('n','Cuenta normal')}${opt('main','Cuenta principal')}${opt('cc','Tarjeta de crédito')}${opt('sh','Compartida (no suma)')}${opt('pc','Por cobrar (me deben)')}</select><label class="shl"><input type="checkbox" class="tab" ${a.tab?'checked':''}> Pestaña propia</label><label class="shl"><input type="checkbox" class="def" ${a.def?'checked':''}> Por defecto en gastos</label></div>
-  ${k==='cc'?`<div class="cc"><label>Tope mensual<input class="lim" inputmode="numeric" placeholder="Sin tope" value="${a.lim?esc(Number(a.lim).toLocaleString('es-CL')):''}"></label><label>Máx. % del saldo principal<input class="cov" inputmode="numeric" placeholder="Sin límite" value="${a.cov?esc(a.cov):''}"></label><label>Día de cierre<input class="cie" inputmode="numeric" placeholder="Ej: 20" value="${a.cie?esc(a.cie):''}"></label><label>Día de pago<input class="pag" inputmode="numeric" placeholder="Ej: 5" value="${a.pag?esc(a.pag):''}"></label><p class="cchelp">Usa uno, los dos o ninguno. Con 90 en el %, solo puedes gastar hasta el 90% de lo que tienes en tu cuenta principal (puede ser 80, 95 o 100). Si dejas el tope y el % vacíos, la tarjeta no se limita.</p></div>`:''}</div>`}).join(''):`<div class="empty" style="margin-bottom:12px">Aún no tienes cuentas. Si no agregas ninguna, la app funciona igual que antes.</div>`}
+ renderAcList();const edA=accts.filter(a=>a.id===acEdit);$('arows').innerHTML=edA.length?edA.map(a=>{const k=kindOf(a);const opt=(v,t)=>`<option value="${v}"${k===v?' selected':''}>${t}</option>`;
+  return `<div class="arow" data-id="${esc(a.id)}"><label class="acl">Nombre<input class="nm" value="${esc(a.name)}" maxlength="40" placeholder="Ej: Cuenta corriente"></label><label class="acl">Saldo inicial<input class="ini" value="${a.ini?esc((a.ini<0?'-':'')+Math.abs(a.ini).toLocaleString('es-CL')):''}" inputmode="text" placeholder="0"><small>Lo que tenía al empezar a usar la app. Si es una tarjeta con deuda, ponlo con signo menos.</small></label><button type="button" class="rmA" aria-label="Quitar cuenta ${esc(a.name)}">${XI}</button>
+  <div class="opt"><label class="acl" style="flex:1 1 100%">Tipo<select class="kind">${opt('n','Cuenta normal')}${opt('main','Cuenta principal')}${opt('cc','Tarjeta de crédito')}${opt('sh','Compartida (no suma)')}${opt('pc','Por cobrar (me deben)')}</select></label><label class="shl"><input type="checkbox" class="tab" ${a.tab?'checked':''}> Pestaña propia</label><label class="shl"><input type="checkbox" class="def" ${a.def?'checked':''}> Por defecto en gastos</label></div>
+  ${k==='cc'?`<div class="cc"><label>Tope mensual<input class="lim" inputmode="numeric" placeholder="Sin tope" value="${a.lim?esc(Number(a.lim).toLocaleString('es-CL')):''}"></label><label>Máx. % del saldo principal<input class="cov" inputmode="numeric" placeholder="Sin límite" value="${a.cov?esc(a.cov):''}"></label><label>Día de cierre<input class="cie" inputmode="numeric" placeholder="Ej: 20" value="${a.cie?esc(a.cie):''}"></label><label>Día de pago<input class="pag" inputmode="numeric" placeholder="Ej: 5" value="${a.pag?esc(a.pag):''}"></label><p class="cchelp">Usa uno, los dos o ninguno. Con 90 en el %, solo puedes gastar hasta el 90% de lo que tienes en tu cuenta principal (puede ser 80, 95 o 100). Si dejas el tope y el % vacíos, la tarjeta no se limita.</p></div>`:''}</div>`}).join(''):''}
 function openSet(){$('setv').hidden=false;$('pHero').hidden=true;$('pMovs').hidden=true;$('accv').hidden=true;document.body.classList.add('setting');renderSet();scrollTo(0,0)}
 function closeSet(){$('setv').hidden=true;document.body.classList.remove('setting');refreshForm();render()}
 $('gear').addEventListener('click',()=>{$('setv').hidden?openSet():closeSet()});$('setDone').addEventListener('click',closeSet);
@@ -914,6 +943,37 @@ $('selMove').addEventListener('click',()=>{const t=$('selMonth').value;if(!/^\d{
 $('selDel').addEventListener('click',()=>{if(!sel.size)return;const b=$('selDel');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent=`¿Eliminar ${sel.size}?`;return}
  const olds=movs.filter(m=>sel.has(m.id)).map(m=>({...m}));olds.forEach(m=>delMov(m.id));const n=olds.length;selEnd();toast(`${n} ${n===1?'movimiento eliminado':'movimientos eliminados'}`,()=>{olds.forEach(m=>putMov(m))})});
 
+// ---- movimientos de una categoría ----
+document.body.appendChild($('cvDlg'));$('cvX').innerHTML=XI;
+function openCatView(c){const mm=monthMovs().filter(m=>m.t==='g'&&m.c===c&&!isSh(m)).sort((a,b)=>b.d.localeCompare(a.d)||(b.ts||0)-(a.ts||0));
+ const tot=mm.reduce((s,m)=>s+(+m.a||0),0),l=+limits[c]||0;const prev=monthMovs(prevKey()).filter(m=>m.t==='g'&&m.c===c&&!isSh(m)).reduce((s,m)=>s+(+m.a||0),0);
+ $('cvIc').innerHTML=icon(c,'g');$('cvTitle').textContent=c;$('cvSub').textContent=cap(new Date(ym[0],ym[1],1).toLocaleDateString('es-CL',{month:'long',year:'numeric'}));
+ $('cvSum').innerHTML=`<div><small>Total del mes</small><b class="num">${esc(fmt(tot))}</b></div>${l?`<div><small>${tot>l?'Te pasaste por':'Te quedan'}</small><b class="num" style="color:var(${tot>l?'--out':'--in'})">${esc(fmt(Math.abs(l-tot)))}</b></div>`:''}<div><small>En ${esc(prevDate().toLocaleDateString('es-CL',{month:'long'}))}</small><b class="num">${esc(fmt(prev))}</b></div>`;
+ $('cvList').innerHTML=mm.length?daysHTML(mm):`<div class="empty" style="margin:8px 4px">Sin gastos en esta categoría este mes.</div>`;bindEdit($('cvList'));
+ $('cvDlg').showModal();$('cvList').scrollTop=0}
+$('cvX').addEventListener('click',()=>$('cvDlg').close());$('cvDlg').addEventListener('click',e=>{if(e.target===$('cvDlg'))$('cvDlg').close()});
+$('cvList').addEventListener('click',e=>{if(e.target.closest('[data-e]'))$('cvDlg').close()},true);
+$('cats').addEventListener('click',e=>{if(e.target.closest('input'))return;const r=e.target.closest('[data-cv]');if(r)openCatView(r.dataset.cv)});
+$('cats').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('[data-cv]');if(r&&e.target===r){e.preventDefault();openCatView(r.dataset.cv)}});
+
+// ---- cuentas en ventana ----
+var acEdit=null;
+const KLBL={n:'Cuenta',main:'Cuenta principal',cc:'Tarjeta de crédito',sh:'Compartida · no suma',pc:'Por cobrar · no suma'};
+const KIC={n:'<path d="M3 10l9-6 9 6M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/>',main:'<path d="M3 10l9-6 9 6M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/>',cc:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>',sh:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c2.8 0 5 2.2 5 5"/>',pc:'<path d="M12 3v18M17 7.5c0-1.9-2.2-3.5-5-3.5s-5 1.6-5 3.5 2.2 3 5 3.5 5 1.6 5 3.5-2.2 3.5-5 3.5-5-1.6-5-3.5"/>'};
+function renderAcList(){if(!accts.length){$('acList').innerHTML='<div class="acempty">Aún no tienes cuentas. Agrega tu cuenta del día a día, tus tarjetas o tu ahorro.</div>';return}
+ $('acList').innerHTML=accts.map(a=>{const k=kindOf(a);const b=accBal(a);const sub=[KLBL[k]];if(k==='cc'){if(+a.lim)sub.push('tope '+fmt(+a.lim));else if(+a.cov)sub.push(a.cov+'% de la principal');else sub.push('sin límite')}
+  return `<button type="button" class="acrow" data-ac="${esc(a.id)}"><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${KIC[k]}</svg></span><span class="an"><b>${esc(a.name||'Sin nombre')}</b><small>${esc(sub.join(' · '))}</small></span><span class="ab num${b<0?' neg':''}">${b<0?'−':''}${esc(fmt(Math.abs(b)))}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`}).join('')}
+function openAcc(id,isNew){acEdit=id;$('acTitle').textContent=isNew?'Nueva cuenta':'Editar cuenta';$('acMsg').textContent='';const d=$('acDel');d.classList.remove('arm');d.textContent='Eliminar cuenta';d.hidden=false;renderSet();$('acDlg').showModal();if(isNew){const n=$('arows').querySelector('.nm');if(n)n.focus()}}
+function closeAcc(){if(!$('acDlg').open)return;$('acDlg').close()}
+$('acX').innerHTML=XI;$('acX').addEventListener('click',closeAcc);$('acOk').addEventListener('click',closeAcc);
+$('acDlg').addEventListener('click',e=>{if(e.target===$('acDlg'))closeAcc()});
+$('acDlg').addEventListener('close',()=>{const a=accts.find(x=>x.id===acEdit);if(a&&!a.name.trim()&&!+a.ini){accts=accts.filter(x=>x.id!==acEdit);saveSet()}acEdit=null;document.activeElement&&document.activeElement.blur&&document.activeElement.blur();renderSet();renderTabs()});
+$('acList').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(b)openAcc(b.dataset.ac,false)});
+$('acDel').addEventListener('click',()=>{const a=accts.find(x=>x.id===acEdit);if(!a)return;if(a.main){$('acMsg').textContent='No puedes eliminar la cuenta principal. Primero marca otra como principal en Tipo.';return}
+ const d=$('acDel');if(!d.classList.contains('arm')){const n=movs.filter(m=>m.acc===a.id||m.to===a.id).length;d.classList.add('arm');d.textContent=n?`Eliminar · ${n} ${n===1?'movimiento quedará':'movimientos quedarán'} sin cuenta`:'Toca de nuevo para eliminar';return}
+ $('acDlg').close();
+ const id=a.id;const old=accts.slice();accts=accts.filter(x=>x.id!==id);saveSet();renderSet();renderTabs();toast('Cuenta eliminada',()=>{accts=old;saveSet();renderSet();renderTabs()})});
+
 function renameCat(t,old,nv){nv=nv.trim().slice(0,30);if(!nv||nv===old)return true;if(CATS[t].some(x=>x.toLowerCase()===nv.toLowerCase()&&x!==old)){toast('Esa categoría ya existe.');return false}
  CATS={...CATS,[t]:CATS[t].map(x=>x===old?nv:x)};saveSet();
  const ms=movs.filter(m=>m.t===t&&m.c===old);ms.forEach(m=>putMov({...m,c:nv}));
@@ -927,7 +987,7 @@ $('setv').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');if
  const r=e.target.closest('.rmA');if(r){const id=r.closest('.arow').dataset.id;const a=accts.find(x=>x.id===id);if(!a)return;if(a.main){toast('No puedes quitar la cuenta principal. Marca otra como principal primero.');return}
   if(!r.classList.contains('arm')){document.querySelectorAll('.rmA.arm').forEach(x=>x.classList.remove('arm'));r.classList.add('arm');const n=movs.filter(m=>m.acc===id||m.to===id).length;toast(n?`Toca × otra vez para quitar "${a.name||'la cuenta'}". Sus ${n} movimientos quedarán sin cuenta.`:`Toca × otra vez para quitar "${a.name||'la cuenta'}".`);clearTimeout(r._t);r._t=setTimeout(()=>r.classList.remove('arm'),5000);return}
   const old=accts.slice();accts=accts.filter(x=>x.id!==id);saveSet();r.blur();renderSet();renderTabs();toast('Cuenta quitada',()=>{accts=old;saveSet();renderSet();renderTabs()})}});
-$('addAcc').addEventListener('click',()=>{accts=accts.concat({id:'a'+Date.now().toString(36),name:'',ini:0});saveSet();renderSet();const ins=$('arows').querySelectorAll('.nm');if(ins.length)ins[ins.length-1].focus()});
+$('addAcc').addEventListener('click',()=>{const nid='a'+Date.now().toString(36);accts=accts.concat({id:nid,name:'',ini:0});saveSet();openAcc(nid,true)});
 const numIn=(el,max)=>{const d=el.value.replace(/\D/g,'').slice(0,max);el.value=max>3&&d?Number(d).toLocaleString('es-CL'):d;return Number(d)||0};
 function readRow(row,e){const q=c=>row.querySelector(c);if(e&&e.target.classList.contains('ini')){const neg=/^\s*-/.test(e.target.value);const d=e.target.value.replace(/\D/g,'').slice(0,12);e.target.value=d?(neg?'-':'')+Number(d).toLocaleString('es-CL'):(neg?'-':'')}
  const iv=q('.ini').value;const o={name:q('.nm').value.trim(),ini:(/^\s*-/.test(iv)?-1:1)*(Number(iv.replace(/\D/g,''))||0),tab:q('.tab').checked,def:q('.def').checked};
