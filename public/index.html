@@ -79,7 +79,7 @@ svg{flex:none}
 .fx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.fx:last-child{border:0}.fx .t{font-weight:500}.fx .s{font-size:13px;color:var(--mut)}.fx button{min-height:38px;font-size:14px}
 .ptabs{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:3px;width:max-content;max-width:100%;overflow-x:auto;margin-top:18px}
 .ptabs button{border:0;background:transparent;min-height:38px;padding:0 14px;font-weight:600;font-size:14px;color:var(--mut);border-radius:10px;white-space:nowrap}
-.ptabs{position:relative}.ptabs button{position:relative;z-index:1;transition:color 200ms ease,transform 160ms var(--ease)}
+.ptabs{position:relative;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.ptabs::-webkit-scrollbar{display:none}.ptabs button{flex:none}.ptabs.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}.ptabs.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}.ptabs.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}.ptabs button{position:relative;z-index:1;transition:color 200ms ease,transform 160ms var(--ease)}
 .ptabs button[aria-selected=true]{color:var(--tabtx)}
 .tpill{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--tab) 25%,var(--pill));box-shadow:0 2px 12px -2px color-mix(in srgb,var(--tab) 45%,transparent);isolation:isolate}
 .tpill .lq{position:absolute;inset:0}
@@ -795,7 +795,9 @@ $('arows').addEventListener('change',e=>{const row=e.target.closest('.arow');if(
 const kindOf=a=>a.kind||(a.main?'main':a.pc?'pc':a.sh?'sh':(+a.lim||+a.cov)?'cc':'n');
 
 // ---- pestañas por cuenta ----
-function placePill(){const b=$('ptabsB').querySelector('[aria-selected=true]');const p=$('tpill');if(!b||!b.offsetWidth){return}p.style.width=b.offsetWidth+'px';p.style.transform=`translateX(${b.offsetLeft}px)`;if(!p.classList.contains('ready'))requestAnimationFrame(()=>p.classList.add('ready'))}
+function placePill(){const b=$('ptabsB').querySelector('[aria-selected=true]');const p=$('tpill');if(!b||!b.offsetWidth){return}p.style.width=b.offsetWidth+'px';p.style.transform=`translateX(${b.offsetLeft}px)`;const c=$('ptabs');if(c.scrollWidth>c.clientWidth+1){const l=b.offsetLeft-24,rr=b.offsetLeft+b.offsetWidth+24-c.clientWidth;const sm=p.classList.contains('ready')?'smooth':'auto';if(l<c.scrollLeft)c.scrollTo({left:Math.max(0,l),behavior:sm});else if(rr>c.scrollLeft)c.scrollTo({left:rr,behavior:sm})}tabEdges();if(!p.classList.contains('ready'))requestAnimationFrame(()=>p.classList.add('ready'))}
+function tabEdges(){const c=$('ptabs');const ov=c.scrollWidth>c.clientWidth+1;c.classList.toggle('fl',ov&&c.scrollLeft>4);c.classList.toggle('fr',ov&&c.scrollLeft<c.scrollWidth-c.clientWidth-4)}
+$('ptabs').addEventListener('scroll',tabEdges,{passive:true});
 addEventListener('resize',()=>{$('tpill').classList.remove('ready');placePill()});
 let ptab='res';
 function renderTabs(){const T=[{id:'res',n:'Resumen'}].concat(accts.filter(a=>a.tab).map(a=>({id:a.id,n:a.name||'Cuenta'})));if(!T.some(t=>t.id===ptab))ptab='res';
