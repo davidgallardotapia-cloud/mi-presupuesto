@@ -45,6 +45,7 @@ function cleanMov(m, idFromUrl) {
       n: str(m.n, 200),
       acc: str(m.acc, 64),
       to: m.t === 'tr' ? str(m.to, 64) : '',
+      fd: m.t === 'g' && m.fd !== m.acc ? str(m.fd, 64) : '',
       r: !!m.r,
       rq: int(m.rq, 0, 999),
       rt: int(m.rt, 0, 999),

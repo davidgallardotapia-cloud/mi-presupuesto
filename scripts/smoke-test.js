@@ -36,7 +36,7 @@ async function step(name, fn) {
   console.log('  ok  ' + name);
 }
 
-const mov = (id, extra = {}) => ({ id, t: 'g', a: 12500, c: 'Supermercado', d: '2026-11-15', n: 'Jumbo', acc: 'a1', to: '', r: false, rq: 0, rt: 0, re: '', sid: id, pm: '', ts: 1763200000000, ...extra });
+const mov = (id, extra = {}) => ({ id, t: 'g', a: 12500, c: 'Supermercado', d: '2026-11-15', n: 'Jumbo', acc: 'a1', to: '', r: false, rq: 0, rt: 0, re: '', sid: id, pm: '', ts: 1763200000000, fd: '', ...extra });
 
 (async () => {
   const A = client(), B = client(), anon = client();
@@ -83,6 +83,14 @@ const mov = (id, extra = {}) => ({ id, t: 'g', a: 12500, c: 'Supermercado', d: '
     assert.equal(r.status, 201);
     assert.deepEqual(r.json, mov('m1'));
     assert.equal((await A.req('POST', '/api/movs', mov('m1'))).status, 409);
+  });
+  await step('gasto pagado por cuenta compartida guarda fd; ingresos y misma cuenta no', async () => {
+    const r = await A.req('POST', '/api/movs', mov('mfd', { fd: 'mp1' }));
+    assert.equal(r.status, 201);
+    assert.equal(r.json.fd, 'mp1');
+    assert.equal((await A.req('POST', '/api/movs', mov('mfd2', { t: 'i', fd: 'mp1' }))).json.fd, '');
+    assert.equal((await A.req('POST', '/api/movs', mov('mfd3', { fd: 'a1' }))).json.fd, '');
+    for (const id of ['mfd', 'mfd2', 'mfd3']) await A.req('DELETE', '/api/movs/' + id);
   });
   await step('editar movimiento (PUT) conserva todos los campos', async () => {
     const edited = mov('m1', { a: 15990, n: 'Líder', r: true, rq: 2, rt: 6 });

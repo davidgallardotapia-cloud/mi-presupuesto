@@ -8,21 +8,21 @@ const { cleanMov, cleanSettings, cleanLimits, isMonth, isId } = require('./valid
 const router = express.Router();
 router.use(requireUser);
 
-const MOV_COLS = `id, t, a::float8 AS a, c, to_char(d, 'YYYY-MM-DD') AS d, n, acc, "to", r, rq, rt, re, sid, pm, ts::float8 AS ts`;
+const MOV_COLS = `id, t, a::float8 AS a, c, to_char(d, 'YYYY-MM-DD') AS d, n, acc, "to", r, rq, rt, re, sid, pm, ts::float8 AS ts, fd`;
 
 const UPSERT = `
-  INSERT INTO movements (user_id, id, t, a, c, d, n, acc, "to", r, rq, rt, re, sid, pm, ts, mk)
-  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+  INSERT INTO movements (user_id, id, t, a, c, d, n, acc, "to", r, rq, rt, re, sid, pm, ts, mk, fd)
+  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
   ON CONFLICT (user_id, id) DO UPDATE SET
     t = EXCLUDED.t, a = EXCLUDED.a, c = EXCLUDED.c, d = EXCLUDED.d, n = EXCLUDED.n,
     acc = EXCLUDED.acc, "to" = EXCLUDED."to", r = EXCLUDED.r, rq = EXCLUDED.rq, rt = EXCLUDED.rt,
-    re = EXCLUDED.re, sid = EXCLUDED.sid, pm = EXCLUDED.pm, ts = EXCLUDED.ts, mk = EXCLUDED.mk, updated_at = now()
+    re = EXCLUDED.re, sid = EXCLUDED.sid, pm = EXCLUDED.pm, ts = EXCLUDED.ts, mk = EXCLUDED.mk, fd = EXCLUDED.fd, updated_at = now()
   RETURNING ${MOV_COLS}, (xmax = 0) AS created`;
 const INSERT_IF_MISSING = `
-  INSERT INTO movements (user_id, id, t, a, c, d, n, acc, "to", r, rq, rt, re, sid, pm, ts, mk)
-  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+  INSERT INTO movements (user_id, id, t, a, c, d, n, acc, "to", r, rq, rt, re, sid, pm, ts, mk, fd)
+  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
   ON CONFLICT (user_id, id) DO NOTHING`;
-const params = (uid, m) => [uid, m.id, m.t, m.a, m.c, m.d, m.n, m.acc, m.to, m.r, m.rq, m.rt, m.re, m.sid, m.pm, m.ts, m.pm || m.d.slice(0, 7)];
+const params = (uid, m) => [uid, m.id, m.t, m.a, m.c, m.d, m.n, m.acc, m.to, m.r, m.rq, m.rt, m.re, m.sid, m.pm, m.ts, m.pm || m.d.slice(0, 7), m.fd || ''];
 const rowOut = ({ created, ...m }) => m;
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);

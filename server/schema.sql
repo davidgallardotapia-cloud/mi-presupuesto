@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS movements (
   PRIMARY KEY (user_id, id)
 );
 CREATE INDEX IF NOT EXISTS movements_user_month ON movements (user_id, mk);
+-- fd: cuenta compartida que paga el gasto (se descuenta de ella y no cuenta para el tope de la tarjeta).
+ALTER TABLE movements ADD COLUMN IF NOT EXISTS fd TEXT NOT NULL DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS settings (
   user_id    BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
