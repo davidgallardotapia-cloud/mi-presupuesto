@@ -82,12 +82,50 @@ function cleanCats(list) {
   return out;
 }
 
-/** Ajustes: { cats: {g:[], i:[]}, accts: [...] } */
+// Formatos de cartola guardados por el importador: cómo leer las columnas de un banco,
+// reconocido por la firma de su fila de encabezados. Solo estos campos, con límites.
+const MAX_FORMATS = 20;
+const COL = (v) => (v === undefined || v === null || v === '' ? -1 : int(v, -1, 199));
+
+function cleanImportFormat(f) {
+  if (!f || typeof f !== 'object' || Array.isArray(f)) return null;
+  const sig = str(f.sig, 300).trim();
+  if (!sig) return null;
+  const o = {
+    sig,
+    name: str(f.name, 40).trim(),
+    hr: int(f.hr, 0, 199),
+    date: COL(f.date),
+    desc: COL(f.desc),
+    amt: COL(f.amt),
+    cargo: COL(f.cargo),
+    abono: COL(f.abono),
+    inv: !!f.inv,
+  };
+  // Debe poder leerse: fecha, descripción y un monto (con signo, o cargo y/o abono).
+  if (o.date < 0 || o.desc < 0 || (o.amt < 0 && o.cargo < 0 && o.abono < 0)) return null;
+  return o;
+}
+
+function cleanImportFormats(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const f of list.slice(0, 100)) {
+    const o = cleanImportFormat(f);
+    if (o && !out.some((x) => x.sig === o.sig)) out.push(o);
+    if (out.length >= MAX_FORMATS) break;
+  }
+  return out;
+}
+
+/** Ajustes: { cats: {g:[], i:[]}, accts: [...], importFormats?: [...] } */
 function cleanSettings(s) {
   if (!s || typeof s !== 'object' || Array.isArray(s)) return { error: 'Ajustes inválidos.' };
   const cats = s.cats && typeof s.cats === 'object' ? s.cats : {};
   const accts = Array.isArray(s.accts) ? s.accts.slice(0, 50).map(cleanAcct).filter(Boolean) : [];
-  return { settings: { cats: { g: cleanCats(cats.g), i: cleanCats(cats.i) }, accts } };
+  const settings = { cats: { g: cleanCats(cats.g), i: cleanCats(cats.i) }, accts };
+  if (Array.isArray(s.importFormats)) settings.importFormats = cleanImportFormats(s.importFormats);
+  return { settings };
 }
 
 /** Topes: { categoria: monto } */
@@ -102,4 +140,4 @@ function cleanLimits(l) {
   return { limits: out };
 }
 
-module.exports = { cleanMov, cleanSettings, cleanLimits, isMonth, isId };
+module.exports = { cleanMov, cleanSettings, cleanLimits, cleanImportFormats, isMonth, isId, MAX_FORMATS };

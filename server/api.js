@@ -2,7 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { pool } = require('./db');
 const { requireUser, clearSession, loginLimiter } = require('./auth');
-const { cleanMov, cleanSettings, cleanLimits, isMonth, isId } = require('./validate');
+const { cleanMov, cleanSettings, cleanLimits, cleanImportFormats, isMonth, isId } = require('./validate');
 
 // Todas las consultas de este archivo filtran por user_id = req.uid.
 const router = express.Router();
@@ -153,6 +153,10 @@ router.post('/import', wrap(async (req, res) => {
         },
         accts: have.accts.concat(newAccts),
       };
+      // Formatos de cartola: se conservan los actuales y se agregan los del respaldo que falten.
+      if (have.importFormats || incoming.importFormats) {
+        merged.importFormats = cleanImportFormats((have.importFormats || []).concat(incoming.importFormats || []));
+      }
       await writeDoc(client, 'settings', req.uid, merged);
     }
     if (b.topes && typeof b.topes === 'object') {

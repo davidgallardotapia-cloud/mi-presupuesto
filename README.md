@@ -20,10 +20,14 @@ server/
   db.js         conexión a PostgreSQL
 public/
   index.html    la app
+  cartola.js    lector de cartolas bancarias (CSV/Excel), sin servidor
+  vendor/       SheetJS (xlsx) para leer Excel, copiado aquí: la CSP no permite CDN
   sw.js         service worker (app disponible sin conexión)
   manifest.webmanifest, icons/
 scripts/
-  smoke-test.js prueba de la API (npm test)
+  smoke-test.js prueba de la API (npm run smoke)
+tests/          pruebas del lector de cartolas y de la validación (npm test)
+  fixtures/     cartolas FICTICIAS (npm run fixtures las regenera)
   make-icons.js genera los íconos (npm run icons)
 render.yaml     Blueprint de Render
 .env.example    variables de entorno
@@ -52,9 +56,13 @@ Requisitos: Node 20 o superior y PostgreSQL.
    npm run dev
    ```
    Abre http://localhost:3000.
-5. En otra terminal, con el servidor corriendo, ejecuta la prueba de la API:
+5. Pruebas sin servidor (lector de cartolas y validación):
    ```sh
    npm test
+   ```
+   En otra terminal, con el servidor corriendo, la prueba de la API:
+   ```sh
+   npm run smoke
    ```
    Cubre registro, login, crear/editar/borrar movimientos, ingresos con `pm`, importar un respaldo, exportar, aislamiento entre dos usuarios, defensas CSRF, eliminar cuenta y rate limit. La prueba de rate limit agota el límite de intentos de login de tu IP por 15 minutos, así que reinicia el servidor si vas a seguir probando.
 
@@ -91,6 +99,18 @@ Para usar el dominio de Agendasmart (por ejemplo `presupuesto.agendasmart.cl`):
 
 - Base de datos: sin costo extra, porque usa `barbershop-db`, que ya pagas.
 - Web Service: plan **free**, que se duerme tras unos minutos sin uso; la primera visita después tarda en responder. Para tenerlo siempre activo, cambia `plan: free` por `plan: starter` en `render.yaml`. Los precios están en https://render.com/pricing.
+
+## Importar cartola del banco
+
+Botón **Importar cartola** en Ajustes › Respaldo y en la pestaña de cada cuenta (esa cuenta queda preseleccionada).
+
+- Acepta Excel (`.xlsx`, `.xls`) y CSV (separador `;` o `,`, en UTF-8 o Latin-1). Todo se lee **en el navegador**: el archivo no se sube al servidor, solo los movimientos que el usuario confirma. Sin IA y sin costo por uso.
+- SheetJS (`public/vendor/xlsx.full.min.js`, licencia Apache 2.0 en `xlsx.LICENSE.txt`) se carga solo al abrir el importador. Para actualizarlo: `npm install -D https://cdn.sheetjs.com/xlsx-<versión>/xlsx-<versión>.tgz` y copia `node_modules/xlsx/dist/xlsx.full.min.js` a `public/vendor/`.
+- Detección automática (`public/cartola.js`): salta las filas del banco hasta el primer encabezado (fecha, descripción/detalle/glosa, cargo, abono, monto, saldo, documento…). Lee fechas `dd/mm/aaaa`, `dd-mm-aaaa`, `aaaa-mm-dd` y seriales de Excel; montos en formato chileno (`$ 1.234.567`, negativos con `-` o entre paréntesis), en una columna con signo o en dos (cargo/abono). Ignora saldo, totales y filas vacías.
+- Si no está segura, pide asignar las columnas con una vista previa de 5 filas y guarda ese **formato** en `settings.importFormats` (máximo 20, validado en `server/validate.js`), reconocido por la firma de los encabezados la próxima vez.
+- Revisión antes de guardar: cuenta de destino para todo el lote, cada fila con su categoría sugerida (mismo texto que movimientos anteriores, luego palabras clave como copec/shell → Bencina, uber/metro → Transporte, jumbo/lider → Supermercado; si no existe, "Otros gastos"). Cargos son gastos y abonos ingresos; cada fila puede pasar a transferencia entre cuentas propias. Los posibles duplicados (mismo monto, misma cuenta, ±2 días) quedan desmarcados.
+- Se guarda con la cola sin conexión (`POST /api/import` en lotes de 500) y el aviso final trae **Deshacer**.
+- **No subas cartolas reales al repositorio**: las pruebas usan solo `tests/fixtures`, generadas con datos inventados.
 
 ## API
 

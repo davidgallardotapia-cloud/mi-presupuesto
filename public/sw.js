@@ -2,7 +2,7 @@
 // - La app (HTML, manifest, íconos) se guarda para abrir sin conexión.
 // - /api nunca pasa por la caché: los datos sin conexión los maneja la cola de index.html.
 // Sube VERSION cuando cambies archivos del frontend.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `shell-${VERSION}`;
 const FONTS = 'fonts-v1';
 const PRECACHE = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];

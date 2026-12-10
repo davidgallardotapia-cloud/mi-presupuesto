@@ -1,0 +1,16 @@
+Banco Ficticio de Chile S.A.;;;;;
+Cartola de Cuenta Corriente N° 000-00000-00;;;;;
+Cliente: Persona de Prueba;RUT: 11.111.111-1;;;;
+Período: 01/11/2026 al 30/11/2026;;;;;
+;;;;;
+Fecha;N° Documento;Descripción;Cargos ($);Abonos ($);Saldo ($)
+;;Saldo inicial;;;"$ 1.000.000"
+03/11/2026;1001;COMPRA COPEC LAS CONDES;"$ 35.000";;"$ 965.000"
+05/11/2026;1002;Compra Jumbo Kennedy;"$ 82.450";;"$ 882.550"
+10/11/2026;1003;Transferencia de Empresa Ficticia SpA;;"$ 1.250.000";"$ 2.132.550"
+12/11/2026;1004;UBER TRIP SANTIAGO;"$ 6.890";;"$ 2.125.660"
+15-11-2026;1005;Pago Café Ñuñoa;"$ 4.500";;"$ 2.121.160"
+28/11/2026;1006;Abono devolución compra;;"$ 12.990";"$ 2.134.150"
+;;Total cargos;"$ 128.840";;
+;;Total abonos;;"$ 1.262.990";
+;;Saldo final;;;"$ 2.134.150"
