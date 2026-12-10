@@ -140,6 +140,35 @@ svg{flex:none}
 .chip button{border:0;background:transparent;min-height:32px;min-width:32px;padding:0;border-radius:99px;display:grid;place-items:center;color:var(--mut)}
 .chip svg{width:13px;height:13px}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#onb{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100vw);height:min(760px,100dvh);max-width:100vw;max-height:100dvh;border-radius:22px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.55)}
+#onb[open]{display:flex;animation:dlgIn 280ms var(--ease)}#onb::backdrop{background:rgba(0,0,0,.55)}
+@media(max-width:600px){#onb{width:100vw;height:100dvh;border-radius:0}}
+.onbhd{display:flex;align-items:center;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 20px 6px}
+.onbbar{flex:1;height:6px;border-radius:99px;background:var(--soft);overflow:hidden}.onbbar i{display:block;height:100%;width:0;background:var(--in);border-radius:99px;transition:width 400ms var(--ease)}
+.onbskip{border:0;background:transparent;color:var(--mut);font-weight:600;min-height:44px;padding:0 6px}
+.onbbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 22px 24px}
+.onbbody h2{font-size:clamp(26px,6vw,32px);letter-spacing:-.03em;line-height:1.1;margin:6px 0 10px;text-wrap:balance}
+.onbbody .lead{color:var(--mut);font-size:16px;margin:0 0 22px;line-height:1.5}
+.onbbody label{margin-bottom:14px}
+.onbft{display:flex;gap:10px;padding:12px 22px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.onbback{border:0;background:var(--soft);color:var(--ink);font-weight:600;min-height:52px;padding:0 20px;border-radius:14px}.onbback[hidden]{display:none}
+.onbnext{flex:1;border-radius:14px}
+.tgs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.tg{border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:99px;min-height:42px;padding:0 15px;font-weight:500;font-size:15px;transition:background 160ms ease,border-color 160ms ease,transform 160ms var(--ease)}
+.tg:active{transform:scale(.97)}.tg[aria-pressed=true]{background:color-mix(in srgb,var(--in) 16%,var(--surf));border-color:var(--in)}
+.tg[aria-pressed=true]::before{content:"✓ ";color:var(--in);font-weight:700}
+.obox{border:1px solid var(--line);background:var(--surf);border-radius:16px;padding:16px;margin-bottom:12px;display:grid;gap:12px}
+.obox .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.obox label{margin:0}
+.obox .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.obox .hd b{font-size:16px}
+.obox .rmx{border:0;background:transparent;color:var(--mut);min-height:40px;min-width:40px;border-radius:10px;display:grid;place-items:center;padding:0}.obox .rmx svg{width:16px;height:16px}
+.lseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);border-radius:12px;padding:3px}
+.lseg button{border:0;background:transparent;color:var(--mut);min-height:40px;border-radius:9px;font-weight:600;font-size:14px}.lseg button[aria-pressed=true]{background:var(--pill);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.addb{border:1px dashed var(--line);background:transparent;color:var(--ink);border-radius:14px;min-height:52px;width:100%;font-weight:600}
+.fxrow{display:grid;grid-template-columns:minmax(0,1fr) 9em;gap:10px;align-items:center;margin-bottom:10px}.fxrow span{font-weight:500}
+.sumv{display:grid;gap:10px}.sumv .si{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:var(--surf);border:1px solid var(--line)}.sumv .si small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.sumv .si b{white-space:nowrap}
+.onbhero{display:grid;place-items:center;width:72px;height:72px;border-radius:22px;background:color-mix(in srgb,var(--in) 16%,var(--surf));color:var(--in);margin:18px 0 22px}.onbhero svg{width:34px;height:34px}
+.oerr{color:var(--out);font-size:14px;margin:-4px 0 12px}.oerr:empty{display:none}
+
 .catbtns{display:grid;gap:8px}
 .catbtn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:var(--soft);border-radius:14px;padding:10px 14px 10px 10px;min-height:60px;color:var(--ink);font:inherit;transition:transform 160ms var(--ease)}
 .catbtn:active{transform:scale(.98)}.catbtn .cbt{display:grid;gap:2px}.catbtn b{font-weight:600;font-size:16px}.catbtn small{color:var(--mut);font-size:13px}.catbtn>svg{width:18px;height:18px;color:var(--mut)}
@@ -247,12 +276,18 @@ body.setting .fab{display:none!important}
  <div class="sgrid">
   <div class="panel" style="grid-column:1/-1"><h2>Categorías</h2><p class="mut small" style="margin:6px 0 14px">Agrega, cambia el nombre o elimina las categorías de tus movimientos.</p>
    <div class="catbtns"><button type="button" class="catbtn" data-cats="g"><span class="ci g" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span class="cbt"><b>Gastos</b><small id="cntG"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="catbtn" data-cats="i"><span class="ci i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span class="cbt"><b>Ingresos</b><small id="cntI"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
+  
+<dialog id="onb" aria-labelledby="onbT">
+ <div class="onbhd"><div class="onbbar" aria-hidden="true"><i id="onbP"></i></div><button type="button" class="onbskip" id="onbSkip">Saltar</button></div>
+ <div class="onbbody" id="onbBody"></div>
+ <div class="onbft"><button type="button" class="onbback" id="onbBack">Atrás</button><button type="button" class="go onbnext" id="onbNext" autofocus>Empezar</button></div>
+</dialog>
   <dialog id="catDlg" aria-labelledby="catTitle"><div class="dlghd"><h2 id="catTitle">Categorías</h2><button type="button" class="dx" id="catX" aria-label="Cerrar"></button></div><ul class="clist" id="catList"></ul><form class="addrow" id="catAdd" novalidate><input id="catNew" maxlength="30" placeholder="Nueva categoría" aria-label="Nueva categoría"><button class="sp">Agregar</button></form><div class="cmsg" id="catMsgW"><span id="catMsg" role="status"></span><button type="button" id="catUndo" hidden>Deshacer</button></div></dialog>
   <div class="panel" style="grid-column:1/-1"><h2>Respaldo</h2><p class="mut small" style="margin:6px 0 12px">Descarga una copia de todos tus movimientos. El CSV se abre en Excel o Google Sheets; el respaldo completo sirve para restaurar la app tal como está.</p><div class="bk"><button type="button" class="sp" id="bkCsv">Descargar CSV</button><button type="button" class="sp" id="bkJson">Descargar respaldo</button><button type="button" class="sp" id="bkCopy">Copiar respaldo</button><label class="sp bkin">Restaurar respaldo<input type="file" id="bkFile" accept=".json,application/json"></label></div><p id="bkMsg" class="mut small" style="margin:10px 0 0" role="status"></p></div>
   <div class="panel" style="grid-column:1/-1"><h2>Tu cuenta</h2><p class="mut small" style="margin:6px 0 12px">Sesión iniciada como <b id="meEmail" style="color:var(--ink)"></b>.</p><div class="bk"><button type="button" class="sp" id="logout">Cerrar sesión</button><button type="button" class="dz" id="delAcc">Eliminar mi cuenta</button></div>
    <form id="delF" class="delf" hidden novalidate><p class="small" style="margin:0">Se borrarán tu cuenta y todos tus movimientos, cuentas y topes. <b>No se puede deshacer.</b> Si quieres conservarlos, descarga antes el respaldo.</p><label>Escribe tu contraseña para confirmar<input id="delPw" type="password" autocomplete="current-password" maxlength="72"></label><p id="delErr" class="err" role="alert"></p><div class="bk"><button class="dz" id="delGo">Eliminar definitivamente</button><button type="button" id="delNo">Cancelar</button></div></form></div>
   <div class="panel" style="grid-column:1/-1"><h2>Gastos fijos</h2><p class="mut small" style="margin:6px 0 10px">Se te ofrecen cada mes para copiarlos. Los que van en cuotas o tienen mes final se detienen solos; los demás, termínalos aquí cuando ya no se cobren.</p><div id="fxl"></div></div>
-  <div class="panel" style="grid-column:1/-1"><h2>Cuentas</h2><p class="mut small" style="margin:6px 0 14px">Por ejemplo cuenta corriente, cuenta RUT, efectivo o tarjeta de crédito. El saldo inicial es lo que tenía cada una al empezar a usar la app; para una tarjeta de crédito con deuda, ponlo en negativo con un signo menos.</p><div id="arows"></div><button class="sp" id="addAcc">+ Cuenta</button></div>
+  <div class="panel" style="grid-column:1/-1"><h2>Cuentas</h2><p class="mut small" style="margin:6px 0 14px">Por ejemplo cuenta corriente, cuenta RUT, efectivo o tarjeta de crédito. El saldo inicial es lo que tenía cada una al empezar a usar la app; para una tarjeta de crédito con deuda, ponlo en negativo con un signo menos.</p><div id="arows"></div><button class="sp" id="addAcc">+ Cuenta</button> <button type="button" class="sp onbopen" id="onbOpen">Asistente de configuración</button></div>
  </div>
  <p class="mut small" style="margin-top:14px">Si quitas una categoría o una cuenta, los movimientos que ya la usan se mantienen.</p>
 </section>
@@ -770,6 +805,59 @@ function renameCatQuiet(t,old,nv){nv=nv.trim().replace(/\s+/g,' ').slice(0,30);i
  if(t==='g'&&limits[old]!=null){const l={};Object.keys(limits).forEach(k=>{l[k===old?nv:k]=limits[k]});limits=l;saveLimits()}
  if(LS.get('pp_lastcat_'+t,null)===old)LS.set('pp_lastcat_'+t,nv);refreshForm();return true}
 
+// ---- asistente de bienvenida ----
+document.body.appendChild($('onb'));
+const OB={step:0,main:{name:'Cuenta RUT',ini:''},cards:[],others:[],catsG:[],fixed:{},add:false};
+const OB_MAIN=['Cuenta RUT','Cuenta corriente','Cuenta vista','Cuenta Mach / Tenpo'];
+const OB_OTH=[{k:'n',n:'Cuenta de ahorro',l:'Cuenta de ahorro'},{k:'n',n:'Efectivo',l:'Efectivo'},{k:'sh',n:'Fondo compartido',l:'Fondo compartido (no suma)'},{k:'pc',n:'Por cobrar',l:'Alguien me debe plata'}];
+const OB_CATS=['Supermercado','Arriendo / dividendo','Cuentas básicas','Transporte','Bencina','Comida fuera','Delivery','Salud','Farmacia','Educación','Entretención','Ropa y compras','Suscripciones','Plan de celular','Gimnasio','Mascotas','Regalos','Hijos','Viajes','Ahorros','Otros gastos'];
+const OB_PRE=['Supermercado','Arriendo / dividendo','Cuentas básicas','Transporte','Comida fuera','Salud','Entretención','Suscripciones','Plan de celular','Otros gastos'];
+const OB_FX=['Arriendo / dividendo','Plan de celular','Cuentas básicas','Gimnasio','Suscripciones'];
+const clp=v=>Number(String(v||'').replace(/[^\d]/g,''))||0;
+const clpF=v=>{const n=clp(v);return n?n.toLocaleString('es-CL'):''};
+const obMoney=(cls,val,ph,lbl)=>`<label>${lbl}<div class="obamt" style="position:relative"><input class="${cls}" inputmode="numeric" placeholder="${ph}" value="${esc(clpF(val))}" style="padding-left:28px"><span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut)">$</span></div></label>`;
+const OBN=6;
+function obRender(){const st=OB.step,b=$('onbBody');$('onbP').style.width=(st/(OBN-1)*100)+'%';$('onbBack').hidden=st===0;$('onbSkip').hidden=st===OBN-1;
+ $('onbNext').textContent=st===0?'Empezar':st===OBN-1?'Listo, ir a mi app':'Continuar';
+ if(st===0)b.innerHTML=`<div class="onbhero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg></div><h2 id="onbT">${OB.add?'Agreguemos tus cuentas':'Armemos tu app en un minuto'}</h2><p class="lead">Te haremos unas preguntas sobre tus cuentas, tarjetas y en qué gastas. Así la app queda a tu medida desde el primer día. Todo se puede cambiar después en Ajustes.</p>`;
+ if(st===1)b.innerHTML=`<h2 id="onbT">¿Dónde recibes tu plata?</h2><p class="lead">Tu cuenta del día a día: donde te llega el sueldo y desde donde pagas. Su saldo es el número grande de la app.</p><div class="tgs" id="obMainTg">${OB_MAIN.map(n=>`<button type="button" class="tg" aria-pressed="${OB.main.name===n}" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div><label>Nombre de la cuenta<input id="obMainN" maxlength="40" value="${esc(OB.main.name)}" placeholder="Ej: Cuenta RUT, Corriente Santander"></label>${obMoney('obMainI',OB.main.ini,'0','¿Cuánto tiene hoy?')}<p class="mut small" style="margin:0">Mira el saldo disponible en la app de tu banco. Si no lo sabes ahora, déjalo en 0 y lo cambias después.</p>`;
+ if(st===2)b.innerHTML=`<h2 id="onbT">¿Tienes tarjetas de crédito?</h2><p class="lead">La app te dice cuánto puedes gastar con cada una sin pasarte. Si no tienes, toca Continuar.</p><div id="obCards">${OB.cards.map((c,i)=>obCard(c,i)).join('')}</div><button type="button" class="addb" id="obAddCard">+ Agregar tarjeta</button>`;
+ if(st===3)b.innerHTML=`<h2 id="onbT">¿Otras cuentas?</h2><p class="lead">Toca las que tengas. Las compartidas y la plata que te deben se muestran aparte y no suman en tus totales.</p><div class="tgs" id="obOthTg">${OB_OTH.map((o,i)=>`<button type="button" class="tg" aria-pressed="${OB.others.some(x=>x.t===i)}" data-i="${i}">${esc(o.l)}</button>`).join('')}</div><div id="obOth">${OB.others.map((o,j)=>`<div class="obox" data-j="${j}"><div class="hd"><b>${esc(OB_OTH[o.t].l)}</b></div><div class="r2"><label>Nombre<input class="obON" maxlength="40" value="${esc(o.name)}"></label>${obMoney('obOI',o.ini,'0',OB_OTH[o.t].k==='pc'?'Cuánto te deben':'Saldo hoy')}</div></div>`).join('')}</div>`;
+ if(st===4)b.innerHTML=`<h2 id="onbT">¿En qué gastas?</h2><p class="lead">Elige tus categorías. Marcamos las más comunes; quita o agrega las que quieras.</p><div class="tgs" id="obCatTg">${OB_CATS.concat(OB.catsG.filter(c=>!OB_CATS.includes(c))).map(c=>`<button type="button" class="tg" aria-pressed="${OB.catsG.includes(c)}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><form class="addrow" id="obCatAdd" novalidate style="margin-bottom:26px"><input id="obCatNew" maxlength="30" placeholder="Otra categoría, ej: Clases de baile"><button class="sp">Agregar</button></form><h3 style="font-size:18px;margin:0 0 6px">Gastos fijos de cada mes</h3><p class="mut small" style="margin:0 0 14px">Pon el monto de los que pagas todos los meses. Se anotan como ya pagados este mes (tu saldo de hoy no cambia) y desde el próximo mes la app te ofrecerá copiarlos.</p>${OB_FX.filter(f=>OB.catsG.includes(f)).map(f=>`<div class="fxrow"><span>${esc(f)}</span><input class="obFx" data-c="${esc(f)}" inputmode="numeric" placeholder="$ 0" value="${esc(clpF(OB.fixed[f]))}" aria-label="Monto mensual de ${esc(f)}"></div>`).join('')||'<p class="mut small">Elige arriba arriendo, plan de celular, cuentas básicas, gimnasio o suscripciones para anotar su monto.</p>'}`;
+ if(st===5){const items=[`<div class="si"><span>${esc(OB.main.name||'Cuenta principal')}<small>Cuenta principal</small></span><b>${esc(fmt(clp(OB.main.ini)))}</b></div>`].concat(OB.cards.map(c=>`<div class="si"><span>${esc(c.name||'Tarjeta')}<small>${c.mode==='f'&&clp(c.lim)?'Tope de '+esc(fmt(clp(c.lim)))+' al mes':c.mode==='p'&&clp(c.cov)?'Hasta el '+clp(c.cov)+'% de tu cuenta principal':'Sin límite'}${+c.pag?' · paga el '+c.pag:''}</small></span><b>${clp(c.debt)?'−'+esc(fmt(clp(c.debt))):'$0'}</b></div>`)).concat(OB.others.map(o=>`<div class="si"><span>${esc(o.name)}<small>${esc(OB_OTH[o.t].l)}</small></span><b>${esc(fmt(clp(o.ini)))}</b></div>`));
+  const fx=Object.entries(OB.fixed).filter(([c,v])=>clp(v)&&OB.catsG.includes(c));
+  b.innerHTML=`<h2 id="onbT">Todo listo</h2><p class="lead">Así queda tu app. Puedes cambiar cualquier cosa después en Ajustes.</p><div class="sumv">${items.join('')}<div class="si"><span>${OB.catsG.length} categorías de gasto<small>${esc(OB.catsG.slice(0,4).join(', '))}${OB.catsG.length>4?'…':''}</small></span></div>${fx.length?`<div class="si"><span>${fx.length} ${fx.length===1?'gasto fijo':'gastos fijos'}<small>${esc(fx.map(([c])=>c).join(', '))}</small></span><b>${esc(fmt(fx.reduce((s,[,v])=>s+clp(v),0)))}</b></div>`:''}</div><p class="oerr" id="obErr" role="alert"></p>`}
+ b.scrollTop=0;const f=b.querySelector('input:not([type=checkbox])');if(f&&st===1&&!mq.matches)f.focus()}
+function obCard(c,i){return `<div class="obox" data-i="${i}"><div class="hd"><b>Tarjeta ${i+1}</b><button type="button" class="rmx" data-rmc="${i}" aria-label="Quitar tarjeta">${XI}</button></div><label>Nombre<input class="obCN" maxlength="40" value="${esc(c.name)}" placeholder="Ej: CMR, Visa Santander"></label>${obMoney('obCD',c.debt,'0','¿Cuánto debes hoy? (opcional)')}<div><div class="lab" style="font-size:13px;margin-bottom:6px">¿Cómo quieres limitarla?</div><div class="lseg">${[['f','Monto al mes'],['p','% de mi cuenta'],['n','Sin límite']].map(([k,t])=>`<button type="button" data-mode="${k}" aria-pressed="${c.mode===k}">${t}</button>`).join('')}</div></div>${c.mode==='f'?obMoney('obCL',c.lim,'Ej: 300.000','Máximo para gastar al mes'):c.mode==='p'?`<label>Porcentaje máximo de tu cuenta principal<input class="obCP" inputmode="numeric" maxlength="3" value="${esc(c.cov||'')}" placeholder="Ej: 90"></label><p class="mut small" style="margin:-4px 0 0">Con 90, solo puedes gastar hasta el 90% de lo que tienes en tu cuenta principal.</p>`:''}<div class="r2"><label>Día de cierre<input class="obCC" inputmode="numeric" maxlength="2" value="${esc(c.cie||'')}" placeholder="Opcional"></label><label>Día de pago<input class="obCPg" inputmode="numeric" maxlength="2" value="${esc(c.pag||'')}" placeholder="Opcional"></label></div></div>`}
+function obRead(){const b=$('onbBody'),st=OB.step;
+ if(st===1){OB.main.name=$('obMainN').value.trim();OB.main.ini=b.querySelector('.obMainI').value}
+ if(st===2)b.querySelectorAll('#obCards .obox').forEach(x=>{const c=OB.cards[+x.dataset.i];const q=k=>x.querySelector(k);c.name=q('.obCN').value.trim();c.debt=q('.obCD').value;if(q('.obCL'))c.lim=q('.obCL').value;if(q('.obCP'))c.cov=Math.min(100,clp(q('.obCP').value));c.cie=Math.min(31,clp(q('.obCC').value));c.pag=Math.min(31,clp(q('.obCPg').value))});
+ if(st===3)b.querySelectorAll('#obOth .obox').forEach(x=>{const o=OB.others[+x.dataset.j];o.name=x.querySelector('.obON').value.trim();o.ini=x.querySelector('.obOI').value});
+ if(st===4)b.querySelectorAll('.obFx').forEach(x=>{OB.fixed[x.dataset.c]=x.value})}
+function openOnb(add){OB.add=!!add;OB.step=0;OB.cards=[];OB.others=[];OB.fixed={};OB.main={name:'Cuenta RUT',ini:''};OB.catsG=add?CATS.g.slice():OB_PRE.slice();obRender();$('onb').showModal()}
+function obFinish(){const id=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);const hasMain=accts.some(a=>a.main);const L=[];
+ const fxSum=Object.entries(OB.fixed).reduce((s2,[c,v])=>s2+(OB.catsG.includes(c)?clp(v):0),0);const mainId=id();if(!OB.add||!hasMain)L.push({id:mainId,name:OB.main.name||'Cuenta principal',ini:clp(OB.main.ini)+fxSum,kind:'main',main:true,tab:true});
+ OB.cards.forEach((c,i)=>{const a={id:id()+i,name:c.name||('Tarjeta '+(i+1)),ini:-clp(c.debt),kind:'cc',tab:true,def:i===0&&!accts.some(x=>x.def)};if(c.mode==='f'&&clp(c.lim))a.lim=clp(c.lim);if(c.mode==='p'&&c.cov)a.cov=c.cov;if(c.cie)a.cie=c.cie;if(c.pag)a.pag=c.pag;L.push(a)});
+ OB.others.forEach((o,i)=>{const k=OB_OTH[o.t].k;L.push({id:id()+'o'+i,name:o.name||OB_OTH[o.t].n,ini:clp(o.ini),kind:k,sh:k==='sh'||k==='pc',pc:k==='pc'})});
+ accts=accts.concat(L);const g=OB.catsG.length?OB.catsG.slice():CATS.g.slice();CATS={...CATS,g:OB.add?CATS.g.concat(g.filter(c=>!CATS.g.includes(c))):g};saveSet();
+ const mid=(accts.find(a=>a.main)||{}).id||'';Object.entries(OB.fixed).forEach(([c,v],i)=>{const a=clp(v);if(!a||!OB.catsG.includes(c))return;const mId=newId()+i;putMov({id:mId,t:'g',a,c,d:todayStr,n:'',acc:mid,r:true,sid:mId,ts:Date.now()+i})});
+ if(me)LS.set('pp_onb_'+me.email,1);$('onb').close();ym=[now.getFullYear(),now.getMonth()];ptab='res';renderSet();renderTabs();refreshForm();render();toast('Tu app quedó configurada')}
+$('onbNext').addEventListener('click',()=>{obRead();if(OB.step===OBN-1){obFinish();return}if(OB.step===1&&!OB.main.name){$('obMainN').focus();return}OB.step++;obRender()});
+$('onbBack').addEventListener('click',()=>{obRead();if(OB.step>0){OB.step--;obRender()}});
+$('onbSkip').addEventListener('click',()=>{if(me)LS.set('pp_onb_'+me.email,1);$('onb').close()});
+$('onb').addEventListener('cancel',e=>{e.preventDefault()});
+$('onbOpen').addEventListener('click',()=>openOnb(true));
+$('onbBody').addEventListener('click',e=>{const t=e.target;
+ const m=t.closest('#obMainTg [data-n]');if(m){OB.main.name=m.dataset.n;OB.main.ini=$('onbBody').querySelector('.obMainI').value;obRender();return}
+ if(t.closest('#obAddCard')){obRead();OB.cards.push({name:OB.cards.length?'':'Tarjeta de crédito',debt:'',mode:'f',lim:'',cov:'',cie:0,pag:0});obRender();const xs=$('onbBody').querySelectorAll('.obCN');xs[xs.length-1].focus();return}
+ const rc=t.closest('[data-rmc]');if(rc){obRead();OB.cards.splice(+rc.dataset.rmc,1);obRender();return}
+ const md=t.closest('[data-mode]');if(md){obRead();OB.cards[+md.closest('.obox').dataset.i].mode=md.dataset.mode;obRender();return}
+ const oo=t.closest('#obOthTg [data-i]');if(oo){obRead();const i=+oo.dataset.i;const k=OB.others.findIndex(x=>x.t===i);if(k>=0)OB.others.splice(k,1);else OB.others.push({t:i,name:i===3?'Por cobrar a ':OB_OTH[i].n,ini:''});obRender();return}
+ const cc=t.closest('#obCatTg [data-c]');if(cc){obRead();const c=cc.dataset.c;OB.catsG=OB.catsG.includes(c)?OB.catsG.filter(x=>x!==c):OB.catsG.concat(c);obRender();return}});
+$('onbBody').addEventListener('submit',e=>{if(e.target.id!=='obCatAdd')return;e.preventDefault();obRead();const v=$('obCatNew').value.trim().replace(/\s+/g,' ').slice(0,30);if(v&&!OB.catsG.some(c=>c.toLowerCase()===v.toLowerCase()))OB.catsG.push(v);obRender();$('obCatNew').focus()});
+$('onbBody').addEventListener('input',e=>{const t=e.target;if(t.matches('.obMainI,.obCD,.obCL,.obOI,.obFx')){const v=clpF(t.value);t.value=v}else if(t.matches('.obCP,.obCC,.obCPg'))t.value=t.value.replace(/\D/g,'')});
+function maybeOnboard(){if(!me||accts.length||movs.length||LS.get('pp_onb_'+me.email,null))return;openOnb(false)}
+
 function renameCat(t,old,nv){nv=nv.trim().slice(0,30);if(!nv||nv===old)return true;if(CATS[t].some(x=>x.toLowerCase()===nv.toLowerCase()&&x!==old)){toast('Esa categoría ya existe.');return false}
  CATS={...CATS,[t]:CATS[t].map(x=>x===old?nv:x)};saveSet();
  const ms=movs.filter(m=>m.t===t&&m.c===old);ms.forEach(m=>putMov({...m,c:nv}));
@@ -877,7 +965,7 @@ async function onLoggedIn(u){me=u;const owner=LS.get('pp_uid',null);
  if(legacy){try{const r=await api('/import',{method:'POST',body:legacy});LS.set('pp_uid',u.email);if(r.added)toast(`Se ${r.added===1?"subió":"subieron"} a tu cuenta ${r.added} ${r.added===1?"movimiento que estaba":"movimientos que estaban"} solo en este navegador.`)}
   catch(e){if(!e.status||e.status>=500){online=false;syncUI();return}LS.set('pp_uid',u.email)}}
  else LS.set('pp_uid',u.email);
- await flush();await pull()}
+ await flush();await pull();maybeOnboard()}
 
 // ---- acceso: iniciar sesión / crear cuenta ----
 let amode='l';
