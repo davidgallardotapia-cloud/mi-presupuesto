@@ -110,6 +110,13 @@ svg{flex:none}
 .mcard .track{margin:0}
 .mcard #meterTxt{margin:10px 0 0;font-size:14px}
 .mcard #cmp{margin:4px 0 0;font-size:14px}
+.donut{display:grid;grid-template-columns:128px 1fr;gap:6px 18px;align-items:center;margin:2px 0 20px}.donut[hidden]{display:none}
+.donut .ring{position:relative;width:128px;height:128px}.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:5.2;transition:stroke-dasharray 500ms var(--ease)}
+.donut .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.15}.donut .ctr b{font-size:15px;font-weight:600}.donut .ctr small{font-size:11px;color:var(--mut)}
+.donut .lg{display:grid;gap:2px;min-width:0}.donut .lr{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:8px;min-height:30px;padding:0 4px;margin:0 -4px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.donut .lr:hover{background:var(--soft)}.donut .lr i{width:10px;height:10px;border-radius:3px}.donut .lr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.donut .lr b{font-weight:600;font-variant-numeric:tabular-nums}
+.donut .ins{grid-column:1/-1;font-size:13px;color:var(--mut);margin:6px 0 0}.donut .ins b{color:var(--ink);font-weight:600}
 .lim1{margin:0 0 16px;padding:14px 16px;border-radius:18px;background:var(--surf);border:1px solid var(--line)}
 .lim1 .r1{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
 .lim1 .nm{font-weight:600;font-size:15px}
@@ -370,6 +377,7 @@ body.setting .fab{display:none!important}
   <div class="panel">
    <div class="phead"><div><h2>Por categoría</h2><p id="total" class="total mut"></p></div><button id="toggleLim" class="link" aria-expanded="false">Definir topes mensuales</button></div>
    <p id="limHelp" class="help" hidden>Un tope es lo máximo que quieres gastar al mes en una categoría. Cuando lo pases, la barra se pone roja.</p>
+   <div id="donut" class="donut" hidden></div>
    <div id="cats" class="cats"></div>
   </div>
   <div class="panel" id="trend" hidden><div class="phead"><div><h2>Últimos 6 meses</h2><p id="trSum" class="total mut"></p></div><div class="tleg" aria-hidden="true"><span class="li">Ingresos</span><span class="lo">Gastos</span></div></div><div id="trBars" class="tbars"></div></div>
@@ -813,6 +821,21 @@ function render(){
  const pf=LS.get('pp_skip_'+monthKey(),false)?[]:pendingFixed();$('fixed').classList.toggle('on',pf.length>0);
  if(pf.length){const sum=pf.reduce((s,m)=>s+(m.t==='g'?-m.a:m.a),0);$('fixedTxt').textContent=`${pf.length===1?'Tienes 1 movimiento fijo':`Tienes ${pf.length} movimientos fijos`} de meses anteriores que aún no ${pf.length===1?'está':'están'} en este mes (${sum<0?'−':'+'}${fmt(Math.abs(sum))}).`}
  renderCats(mm,tin);renderTrend();renderList();renderAccs();renderAvail();renderLims();renderTabs();if(!$('setv').hidden)renderSet()}
+// ---- gráfico de gastos por categoría ----
+const DCOL=['light-dark(#16865f,#5cc98f)','light-dark(#2f6fd6,#6ea8ff)','light-dark(#b97a00,#f2b84b)','light-dark(#7a4fd1,#b294ff)','light-dark(#d4553a,#ff8a6b)','light-dark(#8a8a90,#6f8478)'];
+function renderDonut(by,pb,hasPrev){const box=$('donut');const E=Object.entries(by).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);const tot=E.reduce((s,[,v])=>s+v,0);
+ if(showLim||!tot){box.hidden=true;box.innerHTML='';return}box.hidden=false;
+ const top=E.length>6?E.slice(0,5):E;const rest=E.length>6?E.slice(5).reduce((s,[,v])=>s+v,0):0;const seg=top.map(([c,v],i)=>({c,v,col:DCOL[i]}));if(rest)seg.push({c:'Otras',v:rest,col:DCOL[5],other:true});
+ const gap=seg.length>1?0.8:0;let acc=0;
+ const arcs=seg.map(x=>{const pct=x.v/tot*100;const len=Math.max(0.01,pct-gap);const el=`<circle r="15.9155" cx="18" cy="18" stroke="${x.col}" stroke-dasharray="${len.toFixed(3)} ${(100-len).toFixed(3)}" stroke-dashoffset="${(-acc).toFixed(3)}"></circle>`;acc+=pct;return el}).join('');
+ const pc=v=>{const n=v/tot*100;return n<1?'<1%':Math.round(n)+'%'};
+ const [c1,v1]=E[0];const share=Math.round(v1/tot*100);const prev=hasPrev?(pb[c1]||0):0;
+ let ins=`<b>${esc(c1)}</b> es tu mayor gasto del mes: ${share}% (${esc(fmt(v1))})`;
+ if(prev){const d=v1-prev;ins+=d>0?`, ${esc(fmt(d))} más que el mes anterior.`:d<0?`, ${esc(fmt(-d))} menos que el mes anterior.`:', igual que el mes anterior.'}else ins+='.';
+ box.innerHTML=`<div class="ring" role="img" aria-label="Gastos por categoría: ${esc(seg.map(x=>x.c+' '+pc(x.v)).join(', '))}"><svg viewBox="0 0 36 36"><circle r="15.9155" cx="18" cy="18" stroke="var(--soft)"></circle>${arcs}</svg><div class="ctr"><b class="num">${esc(fmt(tot))}</b><small>en gastos</small></div></div>`+
+  `<div class="lg">${seg.map(x=>`<button type="button" class="lr"${x.other?'':` data-dc="${esc(x.c)}"`} aria-label="${esc(x.c)}: ${pc(x.v)}, ${esc(fmt(x.v))}"><i style="background:${x.col}"></i><span>${esc(x.c)}</span><b>${pc(x.v)}</b></button>`).join('')}</div>`+
+  `<p class="ins">${ins}</p>`}
+$('donut').addEventListener('click',e=>{const b=e.target.closest('[data-dc]');if(b&&typeof openCatView==='function')openCatView(b.dataset.dc)});
 function renderCats(mm,tin){
  const by={};mm.filter(m=>m.t==='g').forEach(m=>by[m.c]=(by[m.c]||0)+(+m.a||0));
  const pb={};const pmm=monthMovs(prevKey()).filter(m=>!isSh(m));pmm.filter(m=>m.t==='g').forEach(m=>pb[m.c]=(pb[m.c]||0)+(+m.a||0));const hasPrev=pmm.some(m=>m.t==='g');
@@ -820,6 +843,7 @@ function renderCats(mm,tin){
  const shown=(showLim?all:all.filter(c=>by[c]||+limits[c])).sort((a,b)=>showLim?0:(by[b]||0)-(by[a]||0));
  const budget=Object.values(limits).reduce((s,v)=>s+(+v||0),0);
  $('total').textContent=budget?(tin?`Presupuestado ${fmt(budget)} de ${fmt(tin)} en ingresos${budget>tin?', más de lo que entra':''}`:`Presupuestado ${fmt(budget)} al mes`):'Sin topes definidos todavía';
+ renderDonut(by,pb,hasPrev);
  if(!shown.length){$('cats').innerHTML=`<div class="empty">Cuando registres un gasto verás aquí cuánto llevas en cada categoría.</div>`;return}
  const max=Math.max(1,...shown.map(c=>Math.max(by[c]||0,+limits[c]||0)));
  $('cats').innerHTML=shown.map(c=>{const s=by[c]||0,l=+limits[c]||0,over=l&&s>l;const w=l?Math.min(1,s/l):s/max;
