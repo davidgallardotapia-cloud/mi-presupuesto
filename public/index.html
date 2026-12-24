@@ -780,7 +780,16 @@ $('q').addEventListener('input',renderList);
 $('toggleLim').addEventListener('click',()=>{showLim=!showLim;$('toggleLim').setAttribute('aria-expanded',showLim);$('toggleLim').textContent=showLim?'Listo':'Definir topes mensuales';$('limHelp').hidden=!showLim;render();if(showLim){const i=$('cats').querySelector('input');if(i)i.focus({preventScroll:true})}});
 
 // ---- render ----
-const km=m=>m.pm||(typeof m.d==='string'?m.d.slice(0,7):'');
+// Mes en que cuenta un movimiento. Los gastos con tarjeta de crédito (con día de cierre y de pago)
+// cuentan en el mes en que se paga la boleta: lo comprado del 21 nov al 20 dic, con pago el 5, cuenta en enero.
+const isCC=a=>!!a&&(a.kind==='cc'||(!a.kind&&!a.main&&!a.pc&&!a.sh&&(+a.lim>0||+a.cov>0)));
+function cardPayKey(d,a){const y=+d.slice(0,4),mo=+d.slice(5,7)-1,day=+d.slice(8,10);if(!y||!day)return '';
+ const at=(yy,mm,dd)=>new Date(yy,mm,Math.min(dd,new Date(yy,mm+1,0).getDate()));
+ let c=at(y,mo,+a.cie);if(new Date(y,mo,day)>c)c=at(y,mo+1,+a.cie);
+ let p=at(c.getFullYear(),c.getMonth(),+a.pag);if(p<=c)p=at(c.getFullYear(),c.getMonth()+1,+a.pag);
+ return `${p.getFullYear()}-${pad(p.getMonth()+1)}`}
+function cardKey(m){if(m.t!=='g'||typeof m.d!=='string'||!m.acc)return '';const a=accts.find(x=>x.id===m.acc);if(!isCC(a)||!+a.cie||!+a.pag)return '';return cardPayKey(m.d,a)}
+const km=m=>m.pm||cardKey(m)||(typeof m.d==='string'?m.d.slice(0,7):'');
 function monthMovs(k){const p=k||monthKey();return movs.filter(m=>typeof m.d==='string'&&km(m)===p)}
 const prevDate=()=>new Date(ym[0],ym[1]-1,1);
 const prevKey=()=>{const d=prevDate();return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
@@ -823,7 +832,7 @@ function dayLabel(d){if(d===todayStr)return'Hoy';if(d===yStr)return'Ayer';return
 function daysHTML(mm,forAcc){const days=[];mm.forEach(m=>{const g=days[days.length-1];if(g&&g.d===m.d)g.items.push(m);else days.push({d:m.d,items:[m]})});
  return days.map(g=>{const net=g.items.reduce((s,m)=>s+(forAcc?accDelta(m,forAcc):(m.t==='tr'?0:m.t==='i'?m.a:-m.a)),0);
   return `<div class="day"><div class="dhead"><span>${esc(dayLabel(g.d))}</span><span class="num">${net>0?'+':net<0?'−':''}${fmt(Math.abs(net))}</span></div>${g.items.map(m=>{const dv=forAcc?accDelta(m,forAcc):0;const amt=forAcc?`<span class="amtv num ${dv>0?'i':m.t==='tr'?'tr':''}">${dv>0?'+':'−'}${fmt(Math.abs(dv))}</span>`:`<span class="amtv num ${m.t==='i'?'i':m.t==='tr'?'tr':''}">${m.t==='i'?'+':m.t==='tr'?'':'−'}${fmt(m.a)}</span>`;
-   return `<button type="button" class="mv${m.id===flashId?' new':''}" data-e="${esc(m.id)}" aria-label="Editar ${esc(m.n||m.c)}">${m.t==='tr'?TRI:icon(m.c,m.t==='i'?'i':'g')}<span><span class="t">${esc(m.n||m.c)}${m.r?`<span class="tag">${m.rt?'Cuota '+m.rq+'/'+m.rt:m.re?'Hasta '+esc(monShort(m.re)):'Fijo'}</span>`:''}${m.pm&&m.pm!==m.d.slice(0,7)?`<span class="tag">Para ${esc(monShort(m.pm))}</span>`:''}${m.t==='g'&&m.fd&&accName(m.fd)?`<span class="tag">${esc(forAcc===m.fd?'Pagado con '+(accName(m.acc)||'?'):'Lo paga '+accName(m.fd))}</span>`:''}</span><span class="s">${m.t==='tr'?esc((accName(m.acc)||'?')+' → '+(accName(m.to)||'?')):esc(m.n?m.c:(m.t==='i'?'Ingreso':'Gasto'))+(m.acc&&accName(m.acc)&&!forAcc?' · '+esc(accName(m.acc)):'')}</span></span>${amt}<span class="ed" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Editar</span></button>`}).join('')}</div>`}).join('')}
+   return `<button type="button" class="mv${m.id===flashId?' new':''}" data-e="${esc(m.id)}" aria-label="Editar ${esc(m.n||m.c)}">${m.t==='tr'?TRI:icon(m.c,m.t==='i'?'i':'g')}<span><span class="t">${esc(m.n||m.c)}${m.r?`<span class="tag">${m.rt?'Cuota '+m.rq+'/'+m.rt:m.re?'Hasta '+esc(monShort(m.re)):'Fijo'}</span>`:''}${m.pm&&m.pm!==m.d.slice(0,7)?`<span class="tag">Para ${esc(monShort(m.pm))}</span>`:''}${!m.pm&&cardKey(m)&&cardKey(m)!==m.d.slice(0,7)?`<span class="tag">Se paga en ${esc(monShort(cardKey(m)))}</span>`:''}${m.t==='g'&&m.fd&&accName(m.fd)?`<span class="tag">${esc(forAcc===m.fd?'Pagado con '+(accName(m.acc)||'?'):'Lo paga '+accName(m.fd))}</span>`:''}</span><span class="s">${m.t==='tr'?esc((accName(m.acc)||'?')+' → '+(accName(m.to)||'?')):esc(m.n?m.c:(m.t==='i'?'Ingreso':'Gasto'))+(m.acc&&accName(m.acc)&&!forAcc?' · '+esc(accName(m.acc)):'')}</span></span>${amt}<span class="ed" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Editar</span></button>`}).join('')}</div>`}).join('')}
 function accDelta(m,id){if(m.t==='tr')return m.to===id?m.a:(m.acc===id?-m.a:0);if(m.t==='g'&&m.fd&&m.fd===id)return -m.a;if(m.acc!==id)return 0;return m.t==='i'?m.a:-m.a}
 function bindEdit(el){el.querySelectorAll('[data-e]').forEach(b=>b.addEventListener('click',()=>startEdit(b.dataset.e,b)))}
 let showAll=false;
