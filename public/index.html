@@ -796,7 +796,7 @@ function cardPayKey(d,a){const y=+d.slice(0,4),mo=+d.slice(5,7)-1,day=+d.slice(8
  let c=at(y,mo,+a.cie);if(new Date(y,mo,day)>c)c=at(y,mo+1,+a.cie);
  let p=at(c.getFullYear(),c.getMonth(),+a.pag);if(p<=c)p=at(c.getFullYear(),c.getMonth()+1,+a.pag);
  return `${p.getFullYear()}-${pad(p.getMonth()+1)}`}
-function cardKey(m){if(m.t!=='g'||typeof m.d!=='string'||!m.acc)return '';const a=accts.find(x=>x.id===m.acc);if(!isCC(a)||!+a.cie||!+a.pag)return '';return cardPayKey(m.d,a)}
+function cardKey(m){if((m.t!=='g'&&m.t!=='tr')||typeof m.d!=='string'||!m.acc)return '';const a=accts.find(x=>x.id===m.acc);if(!isCC(a)||!+a.cie||!+a.pag)return '';return cardPayKey(m.d,a)}
 const km=m=>m.pm||cardKey(m)||(typeof m.d==='string'?m.d.slice(0,7):'');
 function monthMovs(k){const p=k||monthKey();return movs.filter(m=>typeof m.d==='string'&&km(m)===p)}
 const prevDate=()=>new Date(ym[0],ym[1]-1,1);
